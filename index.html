@@ -9,52 +9,60 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23151419'/%3E%3Crect x='6' y='6' width='52' height='52' rx='10' fill='%23f97316'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-size='32' fill='%23100f14' font-family='Segoe UI,sans-serif' font-weight='900'%3EK%3C/text%3E%3C/svg%3E" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="KeyReflex Studio — Tactile Mech 타이핑 · CodeLab 스튜디오" />
-  <meta property="og:description" content="인체공학 2D 손 가이드 · 순발력/HW 지연 측정 · AI 시대 6대 실무 트랙(140레슨) &amp; 4언어 실시간 CodeLab 스튜디오" />
+  <meta property="og:description" content="인체공학 2D 손 가이드 · 순발력/HW 지연 측정 · 실전 스니펫 160선 · AI 시대 7대 실무 트랙(200레슨) &amp; 4언어 실시간 CodeLab 스튜디오" />
   <meta property="og:url" content="https://manofkimchi08.github.io/keyreflex-studio/" />
-  <meta property="og:image" content="https://manofkimchi08.github.io/keyreflex-studio/docs/images/codelab_clean_v160.png" />
-  <link rel="stylesheet" href="styles.css?v=10.1" />
+  <meta property="og:image" content="https://manofkimchi08.github.io/keyreflex-studio/docs/images/minimal_v2_dark_codelab.png" />
+  <link rel="stylesheet" href="styles.css?v=13.0" />
 </head>
 <body class="theme-tactile-mech">
   <div class="app-container">
-    <!-- 1. 상단 Zen 헤더: 브랜드 · 통합 메뉴(B+C) · 현재 경로 브레드크럼 · 우측 빠른 설정 -->
+    <!-- 1. 상단 1줄 미니멀 내비게이션 헤더 -->
     <header class="top-header">
       <div class="header-left-group">
         <div class="brand-group">
-          <div class="brand-logo" aria-hidden="true">K</div>
+          <span class="brand-dot" aria-hidden="true"></span>
           <div class="brand-title">
             <div class="brand-title-row">
-              <h1>KeyReflex Studio</h1>
-              <span class="hw-model-badge">v1.6</span>
+              <h1>keyreflex</h1>
             </div>
           </div>
         </div>
-
-        <button type="button" class="studio-menu-trigger" id="studio-menu-btn" title="통합 메뉴 열기 (Ctrl+K)">
-          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <path d="M2.5 4h11M2.5 8h11M2.5 12h11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-          </svg>
-          <span>메뉴</span>
-          <kbd class="menu-kbd-hint">Ctrl+K</kbd>
-        </button>
-
-        <span class="studio-breadcrumb-text" id="studio-breadcrumb-btn">
-          순발력 (5회) · 전체 자판
-        </span>
+        <span class="sr-only" id="studio-breadcrumb-btn"></span>
       </div>
+
+      <nav class="minimal-nav" aria-label="연습 모드">
+        <button type="button" class="mode-tab-btn min-nav-btn active" data-mode="reflex_single" id="nav-tab-reflex">순발력</button>
+        <button type="button" class="mode-tab-btn min-nav-btn" data-mode="practice_position">자리</button>
+        <button type="button" class="mode-tab-btn min-nav-btn" data-mode="practice_words">단어</button>
+        <button type="button" class="mode-tab-btn min-nav-btn" data-mode="practice_sentences">문장</button>
+        <button type="button" class="mode-tab-btn min-nav-btn" data-mode="practice_snippets">스니펫</button>
+        <button type="button" class="mode-tab-btn min-nav-btn" data-mode="practice_code">코드</button>
+      </nav>
 
       <div class="header-controls">
         <div class="studio-settings-menu-wrap" id="studio-settings-menu-wrap">
-          <button type="button" class="settings-menu-trigger" id="studio-settings-btn" aria-haspopup="true" aria-expanded="false" title="빠른 설정 열기 (상세 설정 단축키: Ctrl+,)">
-            <span id="studio-settings-summary">한글 · 도각 · 72%</span>
-            <span class="settings-caret" aria-hidden="true">▾</span>
+          <button type="button" class="min-util-btn settings-menu-trigger" id="studio-settings-btn" aria-haspopup="true" aria-expanded="false" title="빠른 설정 및 도구 열기 (상세 설정: Ctrl+,)">
+            <span id="studio-settings-summary">설정</span>
           </button>
 
           <!-- 우측 상단 빠른 제어 팝오버 -->
           <div class="settings-popover" id="settings-popover" role="dialog" aria-label="빠른 설정" style="display:none;">
             <div class="settings-popover-caret" aria-hidden="true"></div>
             <div class="pop-header">
-              <span class="pop-title">빠른 설정</span>
+              <span class="pop-title">빠른 설정 · 도구</span>
               <span class="pop-hint">Ctrl+, 상세 설정</span>
+            </div>
+
+            <div class="pop-tools-grid">
+              <button type="button" class="pop-tool-btn" id="telemetry-toggle-btn" aria-expanded="false" aria-controls="telemetry-sheet" title="실시간 통계 및 손가락 분석 (Ctrl+I)">
+                <span>통계 시트</span><kbd>Ctrl+I</kbd>
+              </button>
+              <button type="button" class="pop-tool-btn" id="pop-search-btn" title="전체 코스 검색 (Ctrl+K)">
+                <span>코스 검색</span><kbd>Ctrl+K</kbd>
+              </button>
+              <button type="button" class="pop-tool-btn" id="pop-hw-diag-btn" title="스위치 HW 입력 지연·채터링·NKRO 진단">
+                <span>HW 진단</span>
+              </button>
             </div>
 
             <div class="pop-tiles-grid">
@@ -85,6 +93,14 @@
             </div>
 
             <div class="pop-section">
+              <span class="pop-sec-label">화면 테마</span>
+              <div class="pop-theme-row" id="pop-theme-row">
+                <button type="button" class="pop-theme-btn active" id="pop-theme-dark" data-theme="dark" aria-pressed="true">스튜디오 다크</button>
+                <button type="button" class="pop-theme-btn" id="pop-theme-light" data-theme="light" aria-pressed="false">웜 라이트</button>
+              </div>
+            </div>
+
+            <div class="pop-section">
               <span class="pop-sec-label">타건음 프로파일</span>
               <div class="pop-sound-row" id="pop-sound-row">
                 <button type="button" class="pop-sound-btn active" data-sound="thock">도각</button>
@@ -95,7 +111,7 @@
               </div>
             </div>
 
-            <div class="pop-section" id="pop-subfilter-section">
+            <div class="pop-section sr-only" id="pop-subfilter-section">
               <span class="pop-sec-label" id="pop-subfilter-label">출제 범위</span>
               <div class="pop-subfilter-chips" id="pop-subfilter-buttons"></div>
             </div>
@@ -110,14 +126,8 @@
       </div>
     </header>
 
-    <!-- 2. 상단 접이식·크기 조절형 미니멀 통합 통계 패널 (3안 상단 배치) -->
+    <!-- 2. 상단 접이식·크기 조절형 미니멀 통합 통계 패널 -->
     <section class="telemetry-dock-wrap" id="telemetry-dock-wrap" aria-label="실시간 반응 및 손가락 통계">
-      <div class="telemetry-pull-row" id="telemetry-pull-row">
-        <button type="button" class="telemetry-pull-tab" id="telemetry-toggle-btn" aria-expanded="false" aria-controls="telemetry-sheet" title="실시간 통계 및 손가락 분석 펼치기 (Ctrl+I)">
-          <span>통계</span><span class="telemetry-pull-caret" aria-hidden="true">▾</span>
-        </button>
-      </div>
-
       <div class="telemetry-sheet" id="telemetry-sheet" style="display:none;" role="region" aria-label="실시간 반응 및 손가락 밸런스">
         <div class="telemetry-sheet-head">
           <div class="telemetry-head-left">
@@ -181,22 +191,30 @@
 
     <!-- 3. 중앙 프롬프트 & 반응속도 신호 스테이지 -->
     <main class="stage-wrapper">
-      <div class="stage-top-bar">
+      <div class="stage-top-bar" id="stage-top-bar">
+        <div class="inline-subbar" id="inline-subbar">
+          <div class="reflex-variant-pills" id="inline-reflex-variants">
+            <button type="button" class="mode-tab-btn sub-chip active" data-mode="reflex_single">5회 측정</button>
+            <button type="button" class="mode-tab-btn sub-chip" data-mode="reflex_rush">30초 연속</button>
+            <span class="subbar-sep" aria-hidden="true"></span>
+          </div>
+          <div class="inline-subfilter-chips" id="inline-subfilter-buttons"></div>
+        </div>
         <div class="finger-guide-pill" id="active-finger-badge">
-          <span class="badge-dot" style="background:#38bdf8"></span>
-          양손 손가락을 홈 자리(ㅁㄴㅇㄹ / ㅓㅏㅣ)에 올려두세요
+          <span class="badge-dot"></span>
+          홈 자리에 손가락을 올려두세요
         </div>
       </div>
 
       <!-- 4-A. 반응속도 측정 스테이지 -->
       <div id="reflex-stage">
         <div class="reflex-signal-box state-idle" id="reflex-signal-box">
-          <span class="reflex-badge" id="reflex-status-badge">⚡ 단일 키 순발력 측정</span>
+          <span class="reflex-badge" id="reflex-status-badge">단일 키 순발력 측정</span>
           <div class="reflex-main-title" id="reflex-main-title">
             양손을 기본 자리(ㅁㄴㅇㄹ / ㅓㅏㅣ)에 올려두세요
           </div>
           <p class="reflex-sub-desc" id="reflex-sub-desc">
-            신호가 초록색으로 바뀌며 특정 키와 손가락이 빛나면 가장 빠르게 해당 키를 누르세요!
+            신호가 바뀌며 키와 손가락이 표시되면 가장 빠르게 해당 키를 누르세요.
           </p>
           <button class="primary-action-btn" id="reflex-start-btn">측정 시작 (Space)</button>
           <div class="round-pills-row" id="reflex-round-pills"></div>
@@ -211,19 +229,18 @@
           <div class="position-sub-key" id="position-sub-key">영문 A 자리</div>
         </div>
 
-        <!-- 코드 언어 태그 뱃지 (JavaScript, Python 등) -->
+        <!-- 문학/출처 배지 -->
         <div class="code-lang-pill" id="code-lang-pill" style="display:none;">
-          <span class="code-icon">💻</span>
-          <span id="code-lang-text">JavaScript</span>
+          <span id="code-lang-text"></span>
         </div>
 
-        <!-- 낱말 / 문장 / 코드 연습용 프롬프트 & 입력창 -->
+        <!-- 낱말 / 문장 연습용 프롬프트 & 입력창 -->
         <div class="target-text-box" id="target-text-display"></div>
         <div class="typing-input-wrap" id="typing-input-wrapper">
           <input
             type="text"
             id="typing-input"
-            placeholder="여기에 위 제시어를 따라 입력하세요..."
+            placeholder="위 제시어를 따라 입력하세요"
             autocomplete="off"
             autocorrect="off"
             autocapitalize="off"
@@ -237,84 +254,117 @@
       <div id="hw-stage" style="display:none;">
         <div class="hw-diagnostic-header">
           <div>
-            <h3 class="hw-title">🔧 키보드 하드웨어 입력 반응 &amp; 스위치 성능 실시간 측정기</h3>
+            <h3 class="hw-title">하드웨어 입력 반응 · 스위치 진단</h3>
             <p class="hw-desc">
-              아무 키나 빠르고 짧게 톡톡 치거나 여러 키를 동시에 눌러보세요. 스위치 눌림~해제 시간(Dwell), OS 입력 지연, 폴링 간격, 채터링 및 동시입력(NKRO)을 실시간 측정합니다.
+              키를 빠르고 짧게 타건하거나 여러 키를 동시에 눌러 Dwell, 입력 지연, 폴링 간격, 채터링, NKRO를 측정합니다.
             </p>
           </div>
-          <button class="secondary-btn" id="btn-reset-hw">하드웨어 측정값 초기화</button>
+          <button class="secondary-btn" id="btn-reset-hw">초기화</button>
         </div>
 
         <div class="hw-grid">
           <div class="hw-stat-box">
-            <span class="hw-box-label">⚡ OS → 브라우저 입력 파이프라인 지연</span>
+            <span class="hw-box-label">OS 입력 파이프라인 지연</span>
             <span class="hw-box-val" id="hw-pipeline-val">-- ms</span>
-            <span class="hw-box-sub" id="hw-pipeline-sub">평균: -- ms | 최소: -- ms (event.timeStamp 기준)</span>
+            <span class="hw-box-sub" id="hw-pipeline-sub">평균: -- ms | 최소: -- ms</span>
           </div>
           <div class="hw-stat-box">
-            <span class="hw-box-label">⏱️ 스위치 눌림~해제 반응 (keydown→keyup)</span>
+            <span class="hw-box-label">스위치 눌림~해제 (Dwell)</span>
             <span class="hw-box-val highlight-emerald" id="hw-dwell-val">-- ms</span>
-            <span class="hw-box-sub" id="hw-dwell-sub">최단 릴리즈 기록: -- ms | 평균: -- ms</span>
+            <span class="hw-box-sub" id="hw-dwell-sub">최단 릴리즈: -- ms | 평균: -- ms</span>
           </div>
           <div class="hw-stat-box">
-            <span class="hw-box-label">📡 최소 스캔 간격 &amp; 추정 폴링레이트</span>
+            <span class="hw-box-label">최소 스캔 간격 · 추정 폴링</span>
             <span class="hw-box-val highlight-cyan" id="hw-polling-val">-- Hz</span>
-            <span class="hw-box-sub" id="hw-polling-sub">최소 이벤트 간격(Δt): -- ms (연타/롤링 시 갱신)</span>
+            <span class="hw-box-sub" id="hw-polling-sub">최소 이벤트 간격(Δt): -- ms</span>
           </div>
           <div class="hw-stat-box">
-            <span class="hw-box-label">🎹 동시 입력(NKRO) &amp; 채터링(중복불량)</span>
+            <span class="hw-box-label">동시 입력(NKRO) · 채터링</span>
             <span class="hw-box-val" id="hw-nkro-val">0 키 (최대 0KRO)</span>
-            <span class="hw-box-sub" id="hw-chatter-sub">스위치 채터링(&lt;18ms 재입력): 정상 (0건)</span>
+            <span class="hw-box-sub" id="hw-chatter-sub">스위치 채터링(&lt;18ms): 정상 (0건)</span>
           </div>
-        </div>        <div class="hw-log-stream" id="hw-log-stream">
-          <span class="hw-log-placeholder">키보드를 타건하면 각 키의 정밀 하드웨어 반응 로그가 여기에 실시간 표시됩니다...</span>
+        </div>
+        <div class="hw-log-stream" id="hw-log-stream">
+          <span class="hw-log-placeholder">키보드를 타건하면 각 키의 실시간 반응 로그가 표시됩니다.</span>
         </div>
       </div>
 
-      <!-- 4-D. KeyReflex CodeLab: 슬림 1줄 액션 바 + 실시간 스플릿 워크스페이스 -->
+      <!-- 4-D. KeyReflex CodeLab: 미니멀 인라인 툴바 + 클린 2단 워크스페이스 -->
       <div id="codelab-stage" style="display:none;">
         <div class="codelab-header">
           <div class="codelab-header-row">
-            <div class="codelab-header-left">
-              <div class="finger-guide-pill codelab-finger-pill" id="codelab-finger-badge">
-                <span class="badge-dot" style="background:#38bdf8"></span>
-                양손 손가락을 홈 자리(ㅁㄴㅇㄹ / ㅓㅏㅣ)에 올려두세요
+            <div class="codelab-nav-inline">
+              <div class="codelab-lang-selector" role="group" aria-label="프로그래밍 언어 및 스펙 선택">
+                <button type="button" class="codelab-lang-btn active" data-codelang="javascript">JS</button>
+                <button type="button" class="codelab-lang-btn" data-codelang="python">Python</button>
+                <button type="button" class="codelab-lang-btn" data-codelang="c">C</button>
+                <button type="button" class="codelab-lang-btn" data-codelang="spec" title="JSON Schema 계약 및 아키텍처 다이어그램 설계">Spec</button>
               </div>
+
+              <select id="codelab-track-select" class="codelab-select codelab-track-select" aria-label="트랙 필터">
+                <option value="all">전체 트랙</option>
+                <option value="algorithm">알고리즘</option>
+                <option value="architecture">설계</option>
+                <option value="refactoring">리팩터링</option>
+                <option value="ai">AI·RAG</option>
+                <option value="system_design">시스템</option>
+                <option value="security">보안·방어</option>
+                <option value="spec">스펙</option>
+              </select>
+
+              <select id="codelab-problem-select" class="codelab-select codelab-course-select" aria-label="코스 선택"></select>
+
+              <div class="codelab-step-nav">
+                <button type="button" class="secondary-btn codelab-step-btn" id="codelab-prev-btn" title="이전 문제">‹</button>
+                <button type="button" class="secondary-btn codelab-step-btn" id="codelab-next-btn" title="다음 문제">›</button>
+              </div>
+
+              <span class="codelab-progress-pill" id="codelab-progress-pill" title="테스트 케이스를 모두 통과한 문제 수">0/200</span>
+              <span class="codelab-pyodide-pill state-idle" id="codelab-pyodide-status" style="display:none;" title="Python WebAssembly(Pyodide) 런타임 준비 상태">Pyodide 대기</span>
             </div>
 
-            <!-- 실행 및 제어 액션 버튼 -->
+            <!-- 인라인 4대 실습 모드 + 실행 제어 -->
             <div class="codelab-actions">
-              <span class="codelab-progress-pill" id="codelab-progress-pill" title="테스트 케이스를 모두 통과한 문제 수">완료 0/140</span>
-              <span class="codelab-pyodide-pill state-idle" id="codelab-pyodide-status" style="display:none;" title="Python WebAssembly(Pyodide) 런타임 준비 상태">Pyodide 대기</span>
-              <button class="codelab-run-btn" id="codelab-run-btn" title="인브라우저 샌드박스에서 즉시 실행하고 테스트 케이스 채점 (Ctrl+Enter)">
-                실행 (Ctrl+Enter)
-              </button>
-              <button class="secondary-btn" id="codelab-reset-btn" title="현재 문제 초기화">초기화</button>
-              <button class="secondary-btn" id="codelab-next-btn" title="다음 문제">다음</button>
+              <div class="codelab-quick-modes" id="codelab-quick-modes" role="tablist" aria-label="실습 모드">
+                <button type="button" class="codelab-qmode-btn active" data-codetype="flow" role="tab" aria-selected="true" title="전체 문법 타이핑">Flow</button>
+                <button type="button" class="codelab-qmode-btn" data-codetype="skeleton" role="tab" aria-selected="false" title="핵심 빈칸 인출 (F2 힌트)">빈칸</button>
+                <button type="button" class="codelab-qmode-btn" data-codetype="sandbox" role="tab" aria-selected="false" title="자유 수정 · 리팩토링">자유</button>
+                <button type="button" class="codelab-qmode-btn" data-codetype="audit" role="tab" aria-selected="false" title="결함 코드 탐지 및 수정">리뷰</button>
+              </div>
+              <button type="button" class="secondary-btn" id="codelab-wide-toggle-btn" title="키보드 접기/펼치기">키보드 숨김</button>
+              <button type="button" class="secondary-btn" id="codelab-reset-btn" title="현재 문제 초기화">초기화</button>
+              <button type="button" class="codelab-run-btn" id="codelab-run-btn" title="브라우저 샌드박스 실행 (Ctrl+Enter)">실행</button>
             </div>
           </div>
         </div>
 
-        <!-- 메인 스플릿 뷰: 좌측 에디터 (60%) vs 우측 채점/설명 패널 (40%) -->
+        <!-- 메인 2단 뷰: 좌측 에디터 vs 우측 개요/해설/테스트 -->
         <div class="codelab-split-view">
           <!-- 좌측: 멀티라인 코드 에디터 -->
           <div class="codelab-editor-panel" id="codelab-editor-panel">
             <div class="editor-header">
-              <span class="editor-filename" id="codelab-filename">solution.js</span>
-              <span class="editor-shortcut-hint" id="codelab-editor-mode-hint">💡 줄바꿈: Enter · 들여쓰기: Tab · 실행: Ctrl+Enter</span>
+              <div class="editor-header-left">
+                <span class="editor-filename" id="codelab-filename">solution.js</span>
+                <span class="editor-shortcut-hint" id="codelab-editor-mode-hint">Enter 줄바꿈 · Tab 들여쓰기 · Ctrl+Enter 실행</span>
+              </div>
               <div class="editor-header-tools">
-                <button type="button" class="editor-tool-btn" id="codelab-hint-btn" style="display:none;" title="현재 빈칸 정답 힌트 보기 (F2)">👁️ 빈칸 힌트</button>
-                <button type="button" class="editor-tool-btn" id="codelab-sandbox-reset-btn" style="display:none;" title="자유 수정 에디터를 원래 레슨 코드로 복원">↺ 원본 복원</button>
+                <button type="button" class="editor-tool-btn" id="codelab-hint-btn" style="display:none;" title="현재 빈칸 정답 힌트 보기 (F2)">힌트</button>
+                <button type="button" class="editor-tool-btn" id="codelab-sandbox-reset-btn" style="display:none;" title="자유 수정 에디터를 원래 코드로 복원">원본 복원</button>
+                <div class="codelab-typing-metrics" id="codelab-typing-metrics">
+                  <span class="metric-mini"><b id="codelab-kpm">0</b> KPM</span>
+                  <span class="metric-mini"><b id="codelab-acc">100%</b></span>
+                  <span class="metric-mini"><b id="codelab-time">0.0s</b></span>
+                </div>
               </div>
             </div>
             <div class="editor-ime-banner" id="codelab-ime-banner" style="display:none;">
-              ⚠️ 한글(IME)이 켜져 있습니다. <strong>한/영</strong> 키를 눌러 영문 입력으로 전환하세요.
+              한글(IME)이 켜져 있습니다. <strong>한/영</strong> 키를 눌러 영문 입력으로 전환하세요.
             </div>
             <div class="editor-audit-banner" id="codelab-audit-banner" style="display:none;">
               <div class="audit-banner-row">
-                <span class="audit-pill">🔍 AI 코드 리뷰 미션</span>
+                <span class="audit-pill">코드 리뷰</span>
                 <span class="audit-summary-text" id="codelab-audit-summary"></span>
-                <button type="button" class="editor-tool-btn" id="codelab-audit-hint-btn">💡 리뷰 힌트</button>
+                <button type="button" class="editor-tool-btn" id="codelab-audit-hint-btn">힌트</button>
               </div>
               <div class="audit-checklist-row" id="codelab-audit-checklist" style="display:none;"></div>
             </div>
@@ -330,45 +380,43 @@
             </div>
             <!-- 실시간 현재 라인 해설 힌트 바 -->
             <div class="codelab-editor-footer" id="codelab-editor-footer">
-              <span class="editor-footer-icon">💡</span>
-              <span class="editor-footer-hint" id="codelab-current-line-hint">현재 입력 중인 라인의 설명이 여기에 실시간으로 표시됩니다.</span>
-              <button class="editor-footer-modal-btn" id="codelab-open-modal-btn" title="전체 해설 모달 열기 (F1)">📖 전체 해설</button>
+              <span class="editor-footer-hint" id="codelab-current-line-hint">입력 중인 줄의 설명이 여기에 표시됩니다.</span>
+              <button type="button" class="editor-footer-modal-btn" id="codelab-open-modal-btn" title="전체 해설 모달 열기 (F1)">전체 해설</button>
             </div>
           </div>
 
           <!-- 패널 분할 드래그 리사이저 -->
-          <div class="codelab-split-resizer" id="codelab-split-resizer" role="separator" aria-orientation="vertical" title="드래그하여 좌우 폭 조절 (더블클릭: 기본 비율 복원)">
+          <div class="codelab-split-resizer" id="codelab-split-resizer" role="separator" aria-orientation="vertical" title="드래그하여 좌우 폭 조절 (더블클릭: 기본 비율)">
             <span class="resizer-grip" aria-hidden="true"></span>
           </div>
 
-          <!-- 우측: 단일 통합 워크스페이스 (문제 개요 · 라인별 상세 해설 · 테스트·콘솔) -->
+          <!-- 우측: 단일 통합 패널 (개요 · 해설 · 테스트) -->
           <div class="codelab-side-panel" id="codelab-side-panel">
             <div class="codelab-card codelab-desc-card codelab-unified-panel" id="codelab-desc-card">
               <div class="unified-panel-header">
                 <div class="desc-meta-row">
                   <span class="tier-pill tier-1" id="codelab-tier-badge">초급 · Tier 1</span>
                   <span class="complexity-badge" id="codelab-complexity-badge">O(log N)</span>
-                  <button type="button" class="wide-toggle-pill" id="codelab-wide-toggle-btn" title="키보드를 접고 2.1× 풀높이로 개요와 라인 해설을 동시에 보기">📖 넓게 보기</button>
                 </div>
                 <h3 class="problem-title" id="codelab-problem-title">이진 탐색 (Binary Search)</h3>
               </div>
 
-              <!-- 3-탭 통합 전환 바 -->
+              <!-- 3-탭 언더라인 전환 바 -->
               <div class="desc-tabs-bar" role="tablist">
-                <button type="button" class="desc-tab-btn active" data-desctab="overview" id="btn-tab-overview">📋 문제 개요</button>
-                <button type="button" class="desc-tab-btn" data-desctab="explanation" id="btn-tab-explanation">💡 라인별 해설 <span class="tab-count-pill" id="codelab-explain-count"></span></button>
-                <button type="button" class="desc-tab-btn" data-desctab="tests" id="btn-tab-tests">🧪 테스트·콘솔 <span class="tab-status-pill" id="codelab-tab-tests-pill">대기</span></button>
+                <button type="button" class="desc-tab-btn active" data-desctab="overview" id="btn-tab-overview">개요</button>
+                <button type="button" class="desc-tab-btn" data-desctab="explanation" id="btn-tab-explanation">해설 <span class="tab-count-pill" id="codelab-explain-count"></span></button>
+                <button type="button" class="desc-tab-btn" data-desctab="tests" id="btn-tab-tests">테스트 <span class="tab-status-pill" id="codelab-tab-tests-pill">대기</span></button>
               </div>
 
-              <!-- 단일 다크 스크롤 컨텐츠 영역 -->
+              <!-- 단일 스크롤 컨텐츠 영역 -->
               <div class="codelab-unified-body" id="codelab-unified-body">
-                <!-- 탭 1: 문제 개요 + 실시간 SVG 다이어그램 + ADR / Before 비교 -->
+                <!-- 탭 1: 개요 -->
                 <div class="desc-tab-content active" id="codelab-tab-overview">
                   <p class="problem-desc-text" id="codelab-problem-desc"></p>
                   <div class="quick-concept-tags" id="codelab-quick-tags"></div>
                   <div class="codelab-diagram-preview" id="codelab-diagram-preview" style="display:none;">
                     <div class="diagram-preview-header">
-                      <span>🗺️ 실시간 아키텍처 다이어그램 (SVG)</span>
+                      <span>아키텍처 다이어그램</span>
                       <span class="diagram-live-tag">LIVE</span>
                     </div>
                     <div class="diagram-svg-canvas" id="codelab-diagram-canvas"></div>
@@ -377,64 +425,61 @@
                   <div class="codelab-refactor-card" id="codelab-refactor-card" style="display:none;"></div>
                 </div>
 
-                <!-- 탭 2: 라인별 상세 해설 + 복잡도 + 실무 주의점 -->
+                <!-- 탭 2: 라인별 해설 -->
                 <div class="desc-tab-content" id="codelab-tab-explanation">
                   <div class="wide-section-divider" aria-hidden="true">
-                    <span>💡 라인별 상세 해설 (코드 줄과 실시간 동기화)</span>
+                    <span>라인별 해설</span>
                   </div>
-                  <div class="explanation-scroll-box" id="codelab-explanation-container">
-                    <!-- 동적 렌더링 영역 -->
-                  </div>
+                  <div class="explanation-scroll-box" id="codelab-explanation-container"></div>
                 </div>
 
-                <!-- 탭 3: 테스트 케이스 채점 & 실행 콘솔 & 취약 기호 -->
+                <!-- 탭 3: 테스트 케이스 & 실행 콘솔 -->
                 <div class="desc-tab-content" id="codelab-tab-tests">
                   <div class="tests-section-block">
                     <div class="tests-card-header">
-                      <h4>🧪 테스트 케이스 채점</h4>
-                      <span class="tests-summary-badge" id="codelab-tests-summary">대기 중 ⏳</span>
+                      <h4>테스트 케이스</h4>
+                      <span class="tests-summary-badge" id="codelab-tests-summary">대기 중</span>
                     </div>
                     <div class="test-cases-list" id="codelab-tests-list"></div>
                   </div>
 
                   <div class="console-section-block">
                     <div class="console-card-header">
-                      <h4>💻 실행 콘솔 &amp; 취약 기호</h4>
-                      <span class="exec-time-pill" id="codelab-exec-time">실행 시간: -- ms</span>
+                      <h4>실행 콘솔</h4>
+                      <span class="exec-time-pill" id="codelab-exec-time">-- ms</span>
                     </div>
                     <div class="console-output" id="codelab-console-output">
-                      <span class="console-placeholder">> 코드를 타이핑 완료하거나 [코드 실행]을 누르면 결과가 출력됩니다.</span>
+                      <span class="console-placeholder">코드를 완성하거나 [실행]을 누르면 결과가 출력됩니다.</span>
                     </div>
                     <div class="codelab-weak-symbols" id="codelab-weak-symbols">
-                      <span class="weak-sym-label">🎯 취약 기호:</span>
-                      <span class="weak-sym-list" id="codelab-weak-sym-list">타이핑을 시작하면 느리거나 오타 난 기호 Top 5가 집계됩니다</span>
+                      <span class="weak-sym-label">취약 기호</span>
+                      <span class="weak-sym-list" id="codelab-weak-sym-list">타이핑을 시작하면 집계됩니다</span>
                     </div>
                   </div>
                 </div>
               </div>
 
-              <!-- 하단 고정 1줄 슬림 상태바 (항상 노출) -->
+              <!-- 하단 슬림 상태바 -->
               <div class="codelab-panel-statusbar">
-                <button type="button" class="panel-status-test-btn" id="codelab-panel-status-test" title="클릭하여 테스트·콘솔 탭으로 이동">⏳ 테스트 대기 중</button>
-                <div class="codelab-typing-metrics" id="codelab-typing-metrics">
-                  <span class="metric-mini">속도 <b id="codelab-kpm">0</b> KPM</span>
-                  <span class="metric-mini">정확도 <b id="codelab-acc">100%</b></span>
-                  <span class="metric-mini"><b id="codelab-time">0.0s</b></span>
+                <button type="button" class="panel-status-test-btn" id="codelab-panel-status-test" title="테스트·콘솔 탭으로 이동">테스트 대기</button>
+                <div class="finger-guide-pill codelab-finger-pill" id="codelab-finger-badge">
+                  <span class="badge-dot"></span>
+                  홈 자리 대기
                 </div>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- 상태 2 (넓게 보기 ON / 키보드 접힘) 하단 슬림 도킹 바 -->
+        <!-- 키보드 접힘 상태 하단 도킹 바 -->
         <div class="codelab-kbd-dock-bar" id="codelab-kbd-dock-bar" style="display:none;">
-          <span class="kbd-dock-text">⌨️ <strong>넓게 보기 중 (키보드 접힘)</strong> — 문제 개요와 라인별 해설을 한눈에 읽은 뒤 키보드를 다시 펼칠 수 있습니다.</span>
-          <button type="button" class="kbd-dock-resume-btn" id="codelab-kbd-dock-btn">⌨️ 키보드 다시 펼치기</button>
+          <span class="kbd-dock-text">키보드 숨김 모드</span>
+          <button type="button" class="kbd-dock-resume-btn" id="codelab-kbd-dock-btn">키보드 다시 표시</button>
         </div>
       </div>
     </main>
 
-    <!-- 5. 가상 키보드 + 반투명 일러스트 양손 그래픽 캔버스 -->
+    <!-- 5. 모노크롬 스포트라이트 가상 키보드 + 반투명 손 가이드 -->
     <section class="keyboard-canvas-panel" aria-label="가상 키보드 및 손가락 그래픽">
       <svg id="keyboard-hand-svg" viewBox="0 0 980 445" xmlns="http://www.w3.org/2000/svg"></svg>
 
@@ -450,13 +495,118 @@
           <span class="legend-item"><span class="legend-dot" style="background:#c084fc"></span>우 약지</span>
           <span class="legend-item"><span class="legend-dot" style="background:#f472b6"></span>우 소지</span>
         </div>
-        <span class="keyboard-hint-text">💡 눌러야 할 자모에 맞춰 반투명 일러스트 손가락이 목표 키 위로 뻗어 안내합니다</span>
       </div>
     </section>
   </div>
 
+  <!-- 2안 기반 슬라이드 오버 워크벤치 탐색 사이드바 (열고 접기 지원 · Ctrl+B) -->
+  <div class="wb-drawer-backdrop" id="wb-drawer-backdrop" aria-hidden="true"></div>
+  <aside class="wb-drawer" id="wb-drawer" role="dialog" aria-modal="true" aria-label="스튜디오 탐색 사이드바" aria-hidden="true">
+    <div class="wb-drawer-head">
+      <div class="wb-drawer-brand">
+        <div class="wb-drawer-logo" aria-hidden="true">K</div>
+        <div class="wb-drawer-brand-text">
+          <strong>KeyReflex</strong>
+          <span class="wb-drawer-ver">v2.0.0</span>
+        </div>
+      </div>
+      <button type="button" class="wb-drawer-close-btn" id="wb-drawer-close-btn" title="사이드바 접기 (Ctrl+B / Esc)">접기</button>
+    </div>
+
+    <button type="button" class="wb-drawer-search-btn" id="wb-drawer-search-btn" title="200코스 및 전체 기능 통합 검색 (Ctrl+K)">
+      <span>코스 · 기능 검색</span>
+      <kbd>Ctrl+K</kbd>
+    </button>
+
+    <nav class="wb-drawer-nav dark-scroll" aria-label="연습 모드 및 CodeLab 탐색">
+      <div class="wb-nav-group">
+        <div class="wb-nav-label">순발력 · 하드웨어</div>
+        <button type="button" class="wb-nav-item" data-wb-mode="reflex_single">
+          <span class="wb-nav-title">단일 키 순발력 (5회)</span>
+          <span class="wb-nav-badge" id="wb-badge-reflex-best">-- ms</span>
+        </button>
+        <button type="button" class="wb-nav-item" data-wb-mode="reflex_rush">
+          <span class="wb-nav-title">30초 연속 리플렉스</span>
+          <span class="wb-nav-badge">챌린지</span>
+        </button>
+        <button type="button" class="wb-nav-item" data-wb-mode="hw_diagnostic">
+          <span class="wb-nav-title">스위치 HW 지연 진단</span>
+          <span class="wb-nav-badge">NKRO</span>
+        </button>
+      </div>
+
+      <div class="wb-nav-group">
+        <div class="wb-nav-label">타자 기초 · 문학 · 스니펫</div>
+        <button type="button" class="wb-nav-item" data-wb-mode="practice_position">
+          <span class="wb-nav-title">자리 집중 연습</span>
+          <span class="wb-nav-badge">홈로우</span>
+        </button>
+        <button type="button" class="wb-nav-item" data-wb-mode="practice_words">
+          <span class="wb-nav-title">낱말 타자 훈련</span>
+          <span class="wb-nav-badge">한/영</span>
+        </button>
+        <button type="button" class="wb-nav-item" data-wb-mode="practice_sentences">
+          <span class="wb-nav-title">한국 문학 짧은 글</span>
+          <span class="wb-nav-badge">20편</span>
+        </button>
+        <button type="button" class="wb-nav-item" data-wb-mode="practice_snippets">
+          <span class="wb-nav-title">실전 · 기초 스니펫</span>
+          <span class="wb-nav-badge">160선</span>
+        </button>
+      </div>
+
+      <div class="wb-nav-group">
+        <div class="wb-nav-label">CodeLab 200코스</div>
+        <button type="button" class="wb-nav-item" data-wb-codelang="javascript">
+          <span class="wb-nav-title">JavaScript 실전</span>
+          <span class="wb-nav-badge">64</span>
+        </button>
+        <button type="button" class="wb-nav-item" data-wb-codelang="python">
+          <span class="wb-nav-title">Python 3 (Pyodide)</span>
+          <span class="wb-nav-badge">60</span>
+        </button>
+        <button type="button" class="wb-nav-item" data-wb-codelang="c">
+          <span class="wb-nav-title">C99 포인터 · 비트</span>
+          <span class="wb-nav-badge">48</span>
+        </button>
+        <button type="button" class="wb-nav-item" data-wb-codelang="spec">
+          <span class="wb-nav-title">Spec &amp; 다이어그램</span>
+          <span class="wb-nav-badge">28</span>
+        </button>
+
+        <button type="button" class="wb-prog-card" id="wb-drawer-browse-140-btn" title="전체 200개 코스 목록 열기">
+          <div class="wb-prog-top">
+            <span>CodeLab 진도</span>
+            <strong id="wb-drawer-prog-text">0 / 200</strong>
+          </div>
+          <div class="wb-prog-track"><div class="wb-prog-fill" id="wb-drawer-prog-fill" style="width:0%"></div></div>
+          <span class="wb-prog-sub">전체 200코스 목록 보기 ›</span>
+        </button>
+      </div>
+    </nav>
+
+    <div class="wb-drawer-footer">
+      <div class="wb-theme-row">
+        <span class="wb-theme-label">화면 테마</span>
+        <div class="wb-theme-seg">
+          <button type="button" class="wb-theme-btn active" id="drawer-theme-dark" data-theme="dark" aria-pressed="true">다크</button>
+          <button type="button" class="wb-theme-btn" id="drawer-theme-light" data-theme="light" aria-pressed="false">웜 라이트</button>
+        </div>
+      </div>
+
+      <button type="button" class="wb-foot-item" id="wb-drawer-telemetry-btn">
+        <span>실시간 통계 시트</span>
+        <span class="wb-nav-badge">Ctrl+I</span>
+      </button>
+      <button type="button" class="wb-foot-item" id="wb-drawer-settings-btn">
+        <span>상세 환경 설정</span>
+        <span class="wb-nav-badge">Ctrl+,</span>
+      </button>
+    </div>
+  </aside>
+
   <!-- KeyReflex CodeLab: 코드 상세 해설 모달 다이얼로그 (F1) -->
-  <div id="codelab-modal-overlay" class="codelab-modal-overlay" style="display:none;">
+  <div id="codelab-modal-overlay" class="codelab-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-problem-title" style="display:none;">
     <div class="codelab-modal-content">
       <div class="codelab-modal-header">
         <div class="modal-title-area">
@@ -518,12 +668,12 @@
               <span class="menu-rail-sub">단일 5회 · 30초 · NKRO</span>
             </button>
             <button type="button" class="menu-rail-btn" data-menutab="typing">
-              <span class="menu-rail-title">타자 기초 · 문학</span>
-              <span class="menu-rail-sub">자리 · 낱말 · 짧은 글</span>
+              <span class="menu-rail-title">타자 기초 · 문학 · 스니펫</span>
+              <span class="menu-rail-sub">자리 · 낱말 · 문장 · 160스니펫</span>
             </button>
             <button type="button" class="menu-rail-btn" data-menutab="codelab">
               <span class="menu-rail-title">코드 연습 (CodeLab)</span>
-              <span class="menu-rail-sub">140코스 · 6트랙 · AI 리뷰</span>
+              <span class="menu-rail-sub">200코스 · 7트랙 · AI 리뷰</span>
             </button>
           </div>
 
@@ -579,12 +729,12 @@
             </div>
           </div>
 
-          <!-- 2. 타자 기초 · 문학 패널 -->
+          <!-- 2. 타자 기초 · 문학 · 스니펫 패널 -->
           <div class="menu-pane" id="menu-pane-typing">
             <div class="menu-pane-header">
               <div>
-                <h3 class="menu-pane-title">자리 · 낱말 · 짧은 글 연습</h3>
-                <p class="menu-pane-desc">한글 두벌식과 영문 QWERTY 자판 운지 위치 및 리듬을 훈련합니다.</p>
+                <h3 class="menu-pane-title">자리 · 낱말 · 짧은 글 · 스니펫 연습</h3>
+                <p class="menu-pane-desc">한글 두벌식·영문 QWERTY 운지와 실무 1줄 코드·명령어·정규식 스니펫을 훈련합니다.</p>
               </div>
             </div>
 
@@ -600,6 +750,10 @@
               <button type="button" class="mode-tab-btn menu-mode-card" data-mode="practice_sentences">
                 <span class="mmc-title">짧은 글 연습</span>
                 <span class="mmc-desc">한국 문학 구절 및 영미 고전 문장 타건</span>
+              </button>
+              <button type="button" class="mode-tab-btn menu-mode-card" data-mode="practice_snippets">
+                <span class="mmc-title">스니펫 연습 (160선)</span>
+                <span class="mmc-desc">기초 구문 · Git/CLI · SQL · TS · 보안 정규식</span>
               </button>
             </div>
 
@@ -617,7 +771,7 @@
                 <p class="menu-pane-desc">언어·트랙·난이도·실습 방식을 고른 뒤 아래 코스 카드를 클릭해 바로 시작하세요.</p>
               </div>
               <div class="menu-codelab-head-actions">
-                <span class="menu-progress-pill" id="menu-codelab-progress">완료 0 / 140</span>
+                <span class="menu-progress-pill" id="menu-codelab-progress">완료 0 / 200</span>
                 <button type="button" class="mode-tab-btn menu-codelab-activate-btn" data-mode="practice_code">코드 연습 활성화</button>
               </div>
             </div>
@@ -633,16 +787,6 @@
                 </div>
 
                 <div class="menu-track-diff-group">
-                  <select id="codelab-track-select" class="codelab-select codelab-track-select" aria-label="트랙 필터">
-                    <option value="all">전체 트랙</option>
-                    <option value="algorithm">알고리즘</option>
-                    <option value="architecture">설계·아키텍처</option>
-                    <option value="refactoring">리팩터링</option>
-                    <option value="ai">AI·RAG 인프라</option>
-                    <option value="system_design">시스템 설계·ADR</option>
-                    <option value="spec">스펙·다이어그램</option>
-                  </select>
-
                   <div class="codelab-difficulty-selector" role="group" aria-label="코딩 난이도 선택">
                     <button type="button" class="codelab-diff-btn active" data-diff="all">전체</button>
                     <button type="button" class="codelab-diff-btn" data-diff="beginner">초급</button>
@@ -650,9 +794,6 @@
                     <button type="button" class="codelab-diff-btn" data-diff="advanced">고급</button>
                   </div>
                 </div>
-
-                <!-- 테스트 및 접근성 연동을 위한 동기화 셀렉트 -->
-                <select id="codelab-problem-select" class="sr-only-select" aria-label="코스 선택"></select>
               </div>
 
               <!-- 4대 실습 방식 -->
@@ -738,6 +879,17 @@
 
             <div class="hub-setting-row">
               <div class="hub-row-info">
+                <span class="hub-row-title">화면 테마 (Appearance)</span>
+                <span class="hub-row-desc">어두운 워크벤치 다크 테마와 밝은 웜 페이퍼 라이트 테마를 전환합니다</span>
+              </div>
+              <div class="hub-seg-ctrl">
+                <button type="button" class="hub-seg-btn active" id="hub-theme-dark" data-theme="dark">스튜디오 다크</button>
+                <button type="button" class="hub-seg-btn" id="hub-theme-light" data-theme="light">웜 라이트</button>
+              </div>
+            </div>
+
+            <div class="hub-setting-row">
+              <div class="hub-row-info">
                 <span class="hub-row-title">CodeLab 화면 레이아웃</span>
                 <span class="hub-row-desc">넓게 보기를 선택하면 키보드를 도킹하고 2.1× 풀높이로 개요+해설을 동시 표시합니다</span>
               </div>
@@ -790,7 +942,7 @@
             <div class="hub-setting-row">
               <div class="hub-row-info">
                 <span class="hub-row-title">커리큘럼 완료 진도 관리</span>
-                <span class="hub-row-desc" id="hub-codelab-progress-text">현재 완료한 레슨: 0 / 140</span>
+                <span class="hub-row-desc" id="hub-codelab-progress-text">현재 완료한 레슨: 0 / 200</span>
               </div>
               <button type="button" class="hub-danger-btn" id="hub-reset-codelab-btn">진도 초기화</button>
             </div>
@@ -814,6 +966,7 @@
             <div class="hub-shortcuts-box">
               <div class="hub-shortcuts-title">스튜디오 전역 · CodeLab 단축키</div>
               <div class="hub-shortcuts-grid">
+                <div><kbd>Ctrl + B</kbd> <span>탐색 사이드바 열기/접기</span></div>
                 <div><kbd>Ctrl + K</kbd> <span>통합 메뉴 열기/검색</span></div>
                 <div><kbd>Ctrl + ,</kbd> <span>환경 설정 바로 열기</span></div>
                 <div><kbd>Ctrl + I</kbd> <span>상단 통계 패널 접기/펼치기</span></div>
@@ -862,6 +1015,14 @@
           </div>
 
           <div class="pop-section">
+            <span class="pop-sec-label">화면 테마</span>
+            <div class="pop-theme-row" id="dock-theme-row">
+              <button type="button" class="pop-theme-btn active" id="dock-theme-dark" data-theme="dark" aria-pressed="true">스튜디오 다크</button>
+              <button type="button" class="pop-theme-btn" id="dock-theme-light" data-theme="light" aria-pressed="false">웜 라이트</button>
+            </div>
+          </div>
+
+          <div class="pop-section">
             <span class="pop-sec-label">타건음 프로파일</span>
             <div class="pop-sound-row" id="dock-sound-row">
               <button type="button" class="pop-sound-btn dock-sound-btn active" data-sound="thock">도각</button>
@@ -894,15 +1055,18 @@
   </div>
 
   <script src="js/data.js"></script>
+  <script src="js/snippetPack.js?v=1.0"></script>
   <script src="js/sound.js"></script>
-  <script src="js/handRenderer.js?v=12.0"></script>
+  <script src="js/handRenderer.js?v=14.0"></script>
   <script src="js/codeCurriculum.js?v=7.0"></script>
   <script src="js/codeCurriculumExtras.js?v=7.0"></script>
   <script src="js/curriculumBeginnerPack.js?v=1.0"></script>
   <script src="js/curriculumIntermediatePack.js?v=1.0"></script>
   <script src="js/curriculumAdvancedPack.js?v=1.0"></script>
-  <script src="js/specEngine.js?v=6.0"></script>
-  <script src="js/codeRunner.js?v=6.0"></script>
-  <script src="js/app.js?v=10.1"></script>
+  <script src="js/curriculumFoundationsPack.js?v=1.0"></script>
+  <script src="js/curriculumPracticalEraPack.js?v=1.0"></script>
+  <script src="js/specEngine.js?v=6.1"></script>
+  <script src="js/codeRunner.js?v=6.1"></script>
+  <script src="js/app.js?v=13.0"></script>
 </body>
 </html>

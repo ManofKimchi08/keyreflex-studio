@@ -79,19 +79,142 @@ class CodeRunner {
   // =========================================================================
 
   /**
-   * 문자열/주석/템플릿 리터럴은 건드리지 않고 while / for / do 루프 본문에 __tick()을 삽입
+   * 문자열/주석/템플릿/정규식 리터럴은 건드리지 않고 while / for / do 루프(중괄호 유무 불문)에 __tick() 삽입
    */
+  scanRegexLiteral(source, slashIdx) {
+    const n = source.length;
+    let i = slashIdx + 1;
+    let inCharClass = false;
+    while (i < n) {
+      const ch = source[i];
+      if (ch === '\n' || ch === '\r') return -1;
+      if (ch === '\\') {
+        if (i + 1 >= n || source[i + 1] === '\n' || source[i + 1] === '\r') return -1;
+        i += 2;
+        continue;
+      }
+      if (ch === '[') {
+        inCharClass = true;
+        i++;
+        continue;
+      }
+      if (ch === ']') {
+        inCharClass = false;
+        i++;
+        continue;
+      }
+      if (ch === '/' && !inCharClass) {
+        i++;
+        while (i < n && /[gimsuydv]/.test(source[i])) i++;
+        return i;
+      }
+      i++;
+    }
+    return -1;
+  }
+
+  splitForHeaderTopLevel(headerStr) {
+    const parts = [];
+    const n = headerStr.length;
+    let i = 0;
+    let start = 0;
+    let pDepth = 0;
+    let bDepth = 0;
+    let cDepth = 0;
+    let canStartRegex = true;
+
+    while (i < n) {
+      const ch = headerStr[i];
+      const next = headerStr[i + 1];
+
+      if (/\s/.test(ch)) { i++; continue; }
+      if (ch === '/' && next === '/') {
+        while (i < n && headerStr[i] !== '\n') i++;
+        continue;
+      }
+      if (ch === '/' && next === '*') {
+        i += 2;
+        while (i < n && !(headerStr[i] === '*' && headerStr[i + 1] === '/')) i++;
+        i = Math.min(n, i + 2);
+        continue;
+      }
+      if (ch === '\'' || ch === '"' || ch === '`') {
+        const q = ch;
+        i++;
+        while (i < n) {
+          if (headerStr[i] === '\\') { i += 2; continue; }
+          if (headerStr[i] === q) { i++; break; }
+          i++;
+        }
+        canStartRegex = false;
+        continue;
+      }
+      if (ch === '/' && canStartRegex) {
+        const reEnd = this.scanRegexLiteral(headerStr, i);
+        if (reEnd !== -1) {
+          i = reEnd;
+          canStartRegex = false;
+          continue;
+        }
+      }
+
+      if (ch === '(') { pDepth++; canStartRegex = true; i++; continue; }
+      if (ch === ')') { pDepth = Math.max(0, pDepth - 1); canStartRegex = false; i++; continue; }
+      if (ch === '[') { bDepth++; canStartRegex = true; i++; continue; }
+      if (ch === ']') { bDepth = Math.max(0, bDepth - 1); canStartRegex = false; i++; continue; }
+      if (ch === '{') { cDepth++; canStartRegex = true; i++; continue; }
+      if (ch === '}') { cDepth = Math.max(0, cDepth - 1); canStartRegex = true; i++; continue; }
+
+      if (ch === ';' && pDepth === 0 && bDepth === 0 && cDepth === 0) {
+        parts.push(headerStr.slice(start, i));
+        start = i + 1;
+        canStartRegex = true;
+        i++;
+        continue;
+      }
+
+      if (/[a-zA-Z0-9_$]/.test(ch)) {
+        let j = i;
+        while (j < n && /[a-zA-Z0-9_$]/.test(headerStr[j])) j++;
+        const word = headerStr.slice(i, j);
+        canStartRegex = /^(return|throw|case|in|of|typeof|void|delete|new|yield|await|else|do)$/.test(word);
+        i = j;
+        continue;
+      }
+
+      if ((ch === '+' && next === '+') || (ch === '-' && next === '-')) {
+        canStartRegex = false;
+        i += 2;
+        continue;
+      }
+      canStartRegex = true;
+      i++;
+    }
+
+    parts.push(headerStr.slice(start));
+    return parts;
+  }
+
   instrumentJSLoops(source) {
     const out = [];
     const n = source.length;
     let i = 0;
-    let braceStack = []; // 'normal' | 'templateExpr'
+    let braceStack = []; // 'normal' | 'doBlock' | 'templateExpr'
+    let canStartRegex = true;
+    let justClosedDoBlock = false;
 
     const isIdentChar = (c) => /[a-zA-Z0-9_$]/.test(c);
+    const regexPrefixKw = /^(return|throw|case|in|of|typeof|void|delete|new|yield|await|else|do)$/;
 
     while (i < n) {
       const ch = source[i];
       const next = source[i + 1];
+
+      if (/\s/.test(ch)) {
+        out.push(ch);
+        i++;
+        continue;
+      }
 
       // 1) 단일/다중 행 주석 건너뛰기
       if (ch === '/' && next === '/') {
@@ -109,7 +232,19 @@ class CodeRunner {
         continue;
       }
 
-      // 2) 문자열 리터럴 (' / ") 건너뛰기
+      // 2) 정규식 리터럴 (/pattern/flags) 건너뛰기
+      if (ch === '/' && canStartRegex) {
+        const reEnd = this.scanRegexLiteral(source, i);
+        if (reEnd !== -1) {
+          out.push(source.slice(i, reEnd));
+          i = reEnd;
+          canStartRegex = false;
+          justClosedDoBlock = false;
+          continue;
+        }
+      }
+
+      // 3) 문자열 리터럴 (' / ") 건너뛰기
       if (ch === '\'' || ch === '"') {
         const quote = ch;
         const start = i++;
@@ -119,77 +254,143 @@ class CodeRunner {
           i++;
         }
         out.push(source.slice(start, i));
+        canStartRegex = false;
+        justClosedDoBlock = false;
         continue;
       }
 
-      // 3) 템플릿 리터럴 (`...${expr}...`) 처리
+      // 4) 템플릿 리터럴 (`...${expr}...`) 처리
       if (ch === '`') {
+        const beforeLen = braceStack.length;
         i = this.consumeTemplateSegment(source, i + 1, out, '`', braceStack);
+        canStartRegex = braceStack.length > beforeLen;
+        justClosedDoBlock = false;
         continue;
       }
       if (ch === '}' && braceStack.length > 0) {
         const top = braceStack.pop();
         if (top === 'templateExpr') {
+          const beforeLen = braceStack.length;
           out.push('}');
           i = this.consumeTemplateSegment(source, i + 1, out, '', braceStack);
+          canStartRegex = braceStack.length > beforeLen;
+          justClosedDoBlock = false;
           continue;
         }
+        out.push('}');
+        i++;
+        canStartRegex = true;
+        justClosedDoBlock = (top === 'doBlock');
+        continue;
       }
       if (ch === '{') {
         braceStack.push('normal');
+        out.push('{');
+        i++;
+        canStartRegex = true;
+        justClosedDoBlock = false;
+        continue;
       }
 
-      // 4) while / for / do 키워드 탐지
+      // 5) while / for / do 키워드 탐지
       if (isIdentChar(ch) && (i === 0 || !isIdentChar(source[i - 1]))) {
         let j = i;
         while (j < n && isIdentChar(source[j])) j++;
         const word = source.slice(i, j);
 
-        if (word === 'while' || word === 'for' || word === 'do') {
-          // '.' 직후 메서드명(obj.for 등)이나 속성 키 제외
-          let k = i - 1;
-          while (k >= 0 && /\s/.test(source[k])) k--;
-          if (k >= 0 && source[k] === '.') {
-            out.push(word);
-            i = j;
-            continue;
-          }
+        // '.' 직후 메서드명(obj.for 등)이나 속성 키 제외
+        let k = i - 1;
+        while (k >= 0 && /\s/.test(source[k])) k--;
+        const isDotProp = k >= 0 && source[k] === '.';
 
+        if (!isDotProp && (word === 'while' || word === 'for' || word === 'do')) {
           if (word === 'do') {
+            justClosedDoBlock = false;
             let bodyStart = j;
             while (bodyStart < n && /\s/.test(source[bodyStart])) bodyStart++;
             if (source[bodyStart] === '{') {
               out.push(source.slice(i, bodyStart + 1), ' __tick(); ');
-              braceStack.push('normal');
+              braceStack.push('doBlock');
               i = bodyStart + 1;
+              canStartRegex = true;
               continue;
             }
-          } else {
-            let pStart = j;
-            while (pStart < n && /\s/.test(source[pStart])) pStart++;
-            if (source[pStart] === '(') {
-              const pEnd = this.findMatchingParen(source, pStart);
-              if (pEnd !== -1) {
-                let bStart = pEnd + 1;
-                while (bStart < n && /\s/.test(source[bStart])) bStart++;
-                // do { ... } while (...); 인 경우 블록이 뒤따르지 않으므로 제외
-                if (source[bStart] === '{') {
-                  out.push(source.slice(i, bStart + 1), ' __tick(); ');
-                  braceStack.push('normal');
-                  i = bStart + 1;
-                  continue;
-                }
+            // 중괄호 없는 do stmt while (cond); 는 뒤따르는 while 조건식에서 __tick() 가드
+            out.push('do');
+            i = j;
+            canStartRegex = true;
+            continue;
+          }
+
+          let pStart = j;
+          while (pStart < n && /\s/.test(source[pStart])) pStart++;
+          if (source[pStart] === '(') {
+            const pEnd = this.findMatchingParen(source, pStart);
+            if (pEnd !== -1) {
+              if (word === 'while' && justClosedDoBlock) {
+                justClosedDoBlock = false;
+                out.push(source.slice(i, pEnd + 1));
+                i = pEnd + 1;
+                canStartRegex = false;
+                continue;
+              }
+              justClosedDoBlock = false;
+
+              let bStart = pEnd + 1;
+              while (bStart < n && /\s/.test(source[bStart])) bStart++;
+              if (source[bStart] === '{') {
+                out.push(source.slice(i, bStart + 1), ' __tick(); ');
+                braceStack.push('normal');
+                i = bStart + 1;
+                canStartRegex = true;
+                continue;
+              }
+
+              // 중괄호 없는 단일 문장 while/for 또는 do ... while(cond); 가드
+              const innerHeader = source.slice(pStart + 1, pEnd);
+              if (word === 'while') {
+                const safeCond = this.instrumentJSLoops(innerHeader);
+                out.push(source.slice(i, pStart), `(__tick(), (${safeCond || 'true'}))`);
+                i = pEnd + 1;
+                canStartRegex = true;
+                continue;
+              }
+
+              const forParts = this.splitForHeaderTopLevel(innerHeader);
+              if (forParts.length === 3) {
+                const initPart = this.instrumentJSLoops(forParts[0]);
+                const condRaw = forParts[1].trim();
+                const condPart = condRaw
+                  ? `(__tick(), (${this.instrumentJSLoops(condRaw)}))`
+                  : '(__tick(), true)';
+                const updPart = this.instrumentJSLoops(forParts[2]);
+                out.push(source.slice(i, pStart), `(${initPart}; ${condPart}; ${updPart})`);
+                i = pEnd + 1;
+                canStartRegex = true;
+                continue;
               }
             }
           }
         }
+
+        justClosedDoBlock = false;
         out.push(word);
         i = j;
+        canStartRegex = !isDotProp && regexPrefixKw.test(word);
+        continue;
+      }
+
+      justClosedDoBlock = false;
+      if ((ch === '+' && next === '+') || (ch === '-' && next === '-')) {
+        out.push(ch, next);
+        i += 2;
+        canStartRegex = false;
         continue;
       }
 
       out.push(ch);
       i++;
+      canStartRegex = !(ch === ')' || ch === ']');
     }
 
     return out.join('');
@@ -226,8 +427,31 @@ class CodeRunner {
     const n = source.length;
     let depth = 0;
     let i = openIdx;
+    let canStartRegex = true;
+    const regexPrefixKw = /^(return|throw|case|in|of|typeof|void|delete|new|yield|await|else|do)$/;
+
     while (i < n) {
       const ch = source[i];
+      const next = source[i + 1];
+      if (/\s/.test(ch)) { i++; continue; }
+      if (ch === '/' && next === '/') {
+        while (i < n && source[i] !== '\n') i++;
+        continue;
+      }
+      if (ch === '/' && next === '*') {
+        i += 2;
+        while (i < n && !(source[i] === '*' && source[i + 1] === '/')) i++;
+        i = Math.min(n, i + 2);
+        continue;
+      }
+      if (ch === '/' && canStartRegex) {
+        const reEnd = this.scanRegexLiteral(source, i);
+        if (reEnd !== -1) {
+          i = reEnd;
+          canStartRegex = false;
+          continue;
+        }
+      }
       if (ch === '\'' || ch === '"' || ch === '`') {
         const q = ch;
         i++;
@@ -236,23 +460,30 @@ class CodeRunner {
           if (source[i] === q) { i++; break; }
           i++;
         }
+        canStartRegex = false;
         continue;
       }
-      if (ch === '/' && source[i + 1] === '/') {
-        while (i < n && source[i] !== '\n') i++;
+      if (/[a-zA-Z0-9_$]/.test(ch)) {
+        let j = i;
+        while (j < n && /[a-zA-Z0-9_$]/.test(source[j])) j++;
+        canStartRegex = regexPrefixKw.test(source.slice(i, j));
+        i = j;
         continue;
       }
-      if (ch === '/' && source[i + 1] === '*') {
-        i += 2;
-        while (i < n && !(source[i] === '*' && source[i + 1] === '/')) i++;
-        i += 2;
-        continue;
-      }
-      if (ch === '(') depth++;
-      else if (ch === ')') {
+      if (ch === '(') { depth++; canStartRegex = true; i++; continue; }
+      if (ch === ')') {
         depth--;
         if (depth === 0) return i;
+        canStartRegex = false;
+        i++;
+        continue;
       }
+      if ((ch === '+' && next === '+') || (ch === '-' && next === '-')) {
+        canStartRegex = false;
+        i += 2;
+        continue;
+      }
+      canStartRegex = ch !== ']';
       i++;
     }
     return -1;
@@ -1060,7 +1291,7 @@ json.dumps(__kr_payload)
           }
         } else {
           if (isArray) {
-            initJs = arraySizeJs ? `new Array(${arraySizeJs}).fill(0)` : '[]';
+            initJs = arraySizeJs ? `__cAllocArray(${arraySizeJs})` : '[]';
           } else if (kind === 'ptr' || kind === 'cstr') {
             initJs = 'null';
           } else {
@@ -1297,6 +1528,24 @@ json.dumps(__kr_payload)
         }
       };
 
+      const __MAX_C_MEM = 65536;
+
+      const __cAllocArray = (len) => {
+        const n = Math.trunc(Number(len));
+        if (!Number.isFinite(n) || n < 0 || n > __MAX_C_MEM) {
+          throw new Error("배열 할당 크기 범위 초과 (Segmentation Fault: size=" + len + ")");
+        }
+        return new Array(n).fill(0);
+      };
+
+      const __checkBounds = (idx) => {
+        const k = Math.trunc(Number(idx));
+        if (!Number.isFinite(k) || k < 0 || k >= __MAX_C_MEM) {
+          throw new Error("메모리 범위 초과 접근 (Segmentation Fault: index=" + idx + ")");
+        }
+        return k;
+      };
+
       const __cDiv = (a, b) => {
         if (b === 0) throw new Error("0으로 나누기 오류 (Division by zero)");
         return Math.trunc(a / b);
@@ -1322,7 +1571,7 @@ json.dumps(__kr_payload)
         if (typeof c === 'string') return c;
         if (!c || !c.__cstr) return String(c);
         let out = '';
-        for (let i = c.idx; i < c.buf.length && c.buf[i] !== 0; i++) {
+        for (let i = Math.max(0, c.idx); i < c.buf.length && c.buf[i] !== 0; i++) {
           out += String.fromCharCode(c.buf[i]);
         }
         return out;
@@ -1331,7 +1580,10 @@ json.dumps(__kr_payload)
       const __ptrRead = (p) => {
         if (p == null) throw new Error("NULL 포인터 역참조 오류 (Segmentation Fault)");
         if (p.__ref) return p.__get();
-        if (p.__cstr) return p.idx < p.buf.length ? p.buf[p.idx] : 0;
+        if (p.__cstr) {
+          const pos = __checkBounds(p.idx);
+          return pos < p.buf.length ? p.buf[pos] : 0;
+        }
         if (Array.isArray(p)) return p[0];
         throw new Error("유효하지 않은 포인터 역참조");
       };
@@ -1339,7 +1591,11 @@ json.dumps(__kr_payload)
       const __ptrWrite = (p, val) => {
         if (p == null) throw new Error("NULL 포인터 쓰기 오류 (Segmentation Fault)");
         if (p.__ref) { p.__set(val); return val; }
-        if (p.__cstr) { p.buf[p.idx] = val; return val; }
+        if (p.__cstr) {
+          const pos = __checkBounds(p.idx);
+          p.buf[pos] = val;
+          return val;
+        }
         if (Array.isArray(p)) { p[0] = val; return val; }
         throw new Error("유효하지 않은 포인터 대입");
       };
@@ -1409,15 +1665,25 @@ json.dumps(__kr_payload)
 
       const __idxRead = (base, idx) => {
         if (base && base.__cstr) {
-          const pos = base.idx + idx;
-          return (pos >= 0 && pos < base.buf.length) ? base.buf[pos] : 0;
+          const pos = __checkBounds(base.idx + idx);
+          return pos < base.buf.length ? base.buf[pos] : 0;
+        }
+        if (Array.isArray(base)) {
+          const pos = __checkBounds(idx);
+          return base[pos];
         }
         return base[idx];
       };
 
       const __idxWrite = (base, idx, val) => {
         if (base && base.__cstr) {
-          base.buf[base.idx + idx] = val;
+          const pos = __checkBounds(base.idx + idx);
+          base.buf[pos] = val;
+          return val;
+        }
+        if (Array.isArray(base)) {
+          const pos = __checkBounds(idx);
+          base[pos] = val;
           return val;
         }
         base[idx] = val;

@@ -8,13 +8,44 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Live Web App](https://img.shields.io/badge/Live%20Web-GitHub%20Pages-14b8a6?logo=githubpages)](https://manofkimchi08.github.io/keyreflex-studio/)
 [![Platform](https://img.shields.io/badge/Platform-Web%20%7C%20Windows-success.svg)](#)
-[![Version](https://img.shields.io/badge/Release-v1.6.0-informational.svg)](https://github.com/ManofKimchi08/keyreflex-studio/releases)
-[![UI Theme](https://img.shields.io/badge/Design-Tactile%20Mech%20Studio-f97316.svg)](#)
+[![Version](https://img.shields.io/badge/Release-v2.0.0-informational.svg)](https://github.com/ManofKimchi08/keyreflex-studio/releases)
+[![UI Theme](https://img.shields.io/badge/Design-Minimal%20Studio%20v2.0%20(Dark%20%26%20Warm%20Light)-f97316.svg)](#)
 [![Pure Vanilla](https://img.shields.io/badge/Tech-HTML5%20%7C%20SVG%20%7C%20Pyodide%20WASM-orange.svg)](#)
 
 ### 👉 [🌐 웹 브라우저에서 바로 실행하기 — KeyReflex Studio Live](https://manofkimchi08.github.io/keyreflex-studio/)
 
-<img src="docs/images/codelab_clean_v160.png" alt="KeyReflex Studio v1.6.0 CodeLab 화면" width="950" />
+<img src="docs/images/minimal_v2_dark_codelab.png" alt="KeyReflex Studio v2.0.0 Minimal CodeLab 화면" width="950" />
+
+</div>
+
+---
+
+## ✨ v2.0.0 주요 신기능 (미니멀리즘 UI v2.0 · 웜 라이트 · 스니펫 160선 · CodeLab 200코스)
+
+- **🎨 미니멀리즘 UI v2.0 전면 재구축 & 듀얼 테마 (`스튜디오 다크` / `웜 라이트`)**:
+  - **완벽 대칭 1줄 헤더**: 좌측 `● keyreflex` — 정중앙 **`순발력 · 자리 · 단어 · 문장 · 스니펫 · 코드`** — 우측 단일 **`설정`** 팝오버로 집중력을 방해하는 테두리와 장식을 제거했습니다.
+  - **모노크롬 스포트라이트 가상 키보드 + 슬라이드 사이드바 (`Ctrl+B`)**: 활성 목표 키만 고대비 오렌지 + 백색 각인으로 스포트라이트 강조하며, `설정` 팝오버·사이드바에서 테마·손가락 구역·히트맵·자판·통계 시트·HW 진단을 즉시 제어할 수 있습니다.
+- **⚡ 실전 · 기초 1줄 스니펫 타자 모드 (`스니펫` 탭 · `160`선 · [`snippetPack.js`](js/snippetPack.js))**:
+  - `기초 구문(32)` · `Git · CLI(32)` · `SQL 쿼리(28)` · `TS · 모던웹(28)` · `Python · 서버/Go/Rust(20)` · `보안 · 정규식(20)` 6개 카테고리로 매일 입력하는 실무 1줄 문법·명령어를 영문 자판 자동 고정 상태로 훈련합니다.
+- **📚 CodeLab `140 → 200`코스 확장 & `보안·방어(security)` 7번째 트랙 신설 (`+60`레슨)**:
+  - **신규 팩 2종**: 기초 탄탄 보강 팩 [`curriculumFoundationsPack.js`](js/curriculumFoundationsPack.js) (`+24` 초급) · AI 시대 실무/보안/관측성 팩 [`curriculumPracticalEraPack.js`](js/curriculumPracticalEraPack.js) (`+36` 중/고급)
+  - **언어 (200)**: `JavaScript 64` · `Python 60` · `C99 48` · `Spec/DSL 28`
+  - **난이도 (200)**: `초급 73` · `중급 73` · `고급 54`
+  - **7대 트랙 (200)**: `알고리즘 73` · `시스템 설계 26` · `AI·RAG 25` · `설계·아키텍처 21` · **`보안·방어 19`** · `스펙·다이어그램 19` · `리팩터링 17`
+- **🛡️ 코드 리뷰 보안 · 성능 · 접근성 하드닝**:
+  - JS 무중괄호 무한루프 `__tick()` 가드 & 정규식 리터럴 파서, C99 가상 메모리 경계(`Segmentation Fault`), `SpecEngine` ReDoS 패턴 차단, `HandRenderer` rAF 유휴 시 DOM 쓰기 `0`회 최적화, 모달 포커스 트랩 및 ARIA 적용 (`audit_all_200_lessons.py` **200/200 PASS** · `verify_code_review_fixes.py` **19/19 PASS**).
+
+<div align="center">
+
+| 🌑 스튜디오 다크 · CodeLab 200코스 | ☀️ 웜 라이트 · CodeLab 200코스 |
+| :---: | :---: |
+| <img src="docs/images/minimal_v2_dark_codelab.png" alt="스튜디오 다크 CodeLab v2.0 화면" width="460" /> | <img src="docs/images/minimal_v2_light_codelab.png" alt="웜 라이트 CodeLab v2.0 화면" width="460" /> |
+| 보더리스 단일 캔버스 · 인라인 1줄 툴바 · 7대 트랙(보안·방어 포함) & 200코스 | 웜 페이퍼 세라믹 라이트 테마 · 모노크롬 키보드 & 고대비 시맨틱 하이라이팅 |
+
+| 💻 스튜디오 다크 · 실전 스니펫 160선 | ☀️ 웜 라이트 · 실전 스니펫 160선 |
+| :---: | :---: |
+| <img src="docs/images/minimal_v2_dark_snippets.png" alt="스튜디오 다크 스니펫 모드 화면" width="460" /> | <img src="docs/images/minimal_v2_light_snippets.png" alt="웜 라이트 스니펫 모드 화면" width="460" /> |
+| 6개 실전/기초 카테고리 필터 · 한국어 역할 배지 · 영문 자동 고정 & 취약 기호 연동 | 웜 라이트 캔버스 위 고정폭 코드 스니펫 타자 & 오렌지 스포트라이트 손 가이드 |
 
 </div>
 
@@ -89,8 +120,8 @@
 
 ---
 
-### 3. 💻 KeyReflex CodeLab: 4대 언어(JavaScript, Python, C99, Spec/DSL) 실시간 실행 · 140코스 스튜디오
-단순한 텍스트 입력을 넘어 **실제 동작하는 프로그래밍 언어·시스템 설계 스펙의 구문 감각, 140개 실전 알고리즘/실무 문제, 그리고 브라우저 내 즉시 실행 및 테스트 케이스 자동 채점**을 하나로 통합한 인터랙티브 코드 훈련 환경입니다.
+### 3. 💻 KeyReflex CodeLab: 4대 언어(JavaScript, Python, C99, Spec/DSL) 실시간 실행 · 200코스 스튜디오
+단순한 텍스트 입력을 넘어 **실제 동작하는 프로그래밍 언어·시스템 설계 스펙의 구문 감각, 200개 실전 알고리즘/보안/AI·실무 문제, 그리고 브라우저 내 즉시 실행 및 테스트 케이스 자동 채점**을 하나로 통합한 인터랙티브 코드 훈련 환경입니다.
 
 <div align="center">
 <img src="docs/images/codelab_main.png" alt="KeyReflex CodeLab 실행 화면" width="950" />
@@ -111,9 +142,9 @@
 - **오프라인 시맨틱 구문 강조 & 확장 스플릿 에디터 (`v1.4.0`)**:
   - **🎨 전 모드 구문 강조 (Semantic Highlighting)**: 외부 CDN 없이 동작하는 자체 토크나이저로 Flow(미타건 반투명 · 완료 고대비), Skeleton, Sandbox(실시간 백드롭 동기화), 라인별 해설, F1 모달 전체에 키워드·타입·함수·문자열 컬러 적용
   - **📐 드래그 스플릿 리사이저 & 1-Line OLED 바**: 에디터/해설 비율을 자유롭게 드래그 조절(더블클릭 58% 초기화 · `localStorage` 영구 저장), 슬림 OLED 텔레메트리 바로 에디터 가용 높이 확대(한 화면 내 키보드 동시 표시), 우측 문제 개요 + 테스트 + 콘솔 + 취약 기호 동시 가시성 및 접기 토글 지원
-- **6대 트랙 · 3단계 난이도 · 140개 체계적 실전 커리큘럼 (총 140개 실습 문제: JS 46 · Python 42 · C 34 · Spec 18)**:
-  - **난이도**: 초급(**49**) · 중급(**53**) · 고급(**38**) — 기초 문법부터 분산 캐시·일관된 해싱·CQRS/멀티에이전트 아키텍처까지 단계별 확장
-  - **6개 트랙**: 알고리즘(**60**) · 아키텍처(**15**) · 시스템 설계(**15**) · 리팩토링(**15**) · AI 엔지니어링(**17**) · 스펙·다이어그램(**18**)
+- **7대 트랙 · 3단계 난이도 · 200개 체계적 실전 커리큘럼 (총 200개 실습 문제: JS 64 · Python 60 · C 48 · Spec 28)**:
+  - **난이도**: 초급(**73**) · 중급(**73**) · 고급(**54**) — 기초 안전 파싱/비트 연산부터 SSRF/펜싱 토큰/멀티에이전트 아키텍처까지 단계별 확장
+  - **7개 트랙**: 알고리즘(**73**) · 시스템 설계(**26**) · AI·RAG(**25**) · 설계·아키텍처(**21**) · **보안·방어(**19**)** · 스펙·다이어그램(**19**) · 리팩터링(**17**)
   - **4대 실습 모드**: 전체 타건(`Flow`) · 빈칸 인출(`Skeleton`) · 자유 수정(`Sandbox`) · AI 코드 리뷰(`Audit` — 결함 코드 디버깅)
 - **💡 라인별 코드 상세 해설 & 핵심 원리 (Deep-Dive Explanation)**:
   - **라인별 정밀 분석**: 코드의 각 줄이 수행하는 역할, 문법적 의미, 함수 반환값 해설 제공
@@ -152,7 +183,8 @@
 
 | 단축키 / 컨트롤 | 적용 영역 | 동작 설명 |
 | :---: | :---: | :--- |
-| **`Ctrl + K`** | 전역 스튜디오 | 통합 메뉴(모드/140코스/설정) 열기·닫기 및 실시간 검색 포커스 |
+| **`Ctrl + B`** | 전역 스튜디오 | 슬라이드 오버 탐색 사이드바 열기·접기 |
+| **`Ctrl + K`** | 전역 스튜디오 | 통합 메뉴(모드/200코스/160스니펫/설정) 열기·닫기 및 실시간 검색 포커스 |
 | **`Ctrl + ,`** | 전역 스튜디오 | 통합 메뉴 내 상세 설정 탭 즉시 열기 |
 | **`Ctrl + I`** | 전역 스튜디오 | 상단 통합 텔레메트리 시트(5대 KPI + 10지 바) 접기/펼치기 |
 | **`Ctrl + Enter`** | CodeLab 전체 | 현재 코드 실행 및 테스트 케이스 전체 채점 |
@@ -165,14 +197,15 @@
 
 ---
 
-### 4. 🎯 체계적인 7가지 연습 모드
+### 4. 🎯 체계적인 8가지 연습 모드
 1. **⚡ 순발력 측정 (5회)**: 무작위 점등 키를 가장 빠른 반응속도로 타건하는 정밀 리플렉스 테스트.
 2. **🔥 30초 연속 리플렉스**: 30초 동안 콤보를 유지하며 최고 반응속도와 정타율을 측정하는 챌린지.
 3. **🔧 키보드 HW 반응 측정**: 스위치 작동점 및 소프트웨어 인풋 랙을 심층 분석하는 하드웨어 벤치마크.
 4. **🎯 자리 연습**: 홈 로우(기본자리), 윗자리(상단열), 아랫자리(하단열), 소지·약지 집중 훈련 선택 연습.
 5. **📝 낱말 연습**: 개발자 필수 영단어, 일상 빈출 영단어 등 테마별 단어 타자 연습.
 6. **📜 짧은 글 연습**: 소나기, 메밀꽃 필 무렵, 윤동주 시 등 한국 대표 문학 명작 타이핑.
-7. **💻 코드 연습 (CodeLab)**: JavaScript, Python, C 3대 언어 알고리즘 템플릿 실시간 타자(Flow / 빈칸 Skeleton / 자유 수정 Sandbox) 및 자동 채점.
+7. **🧾 스니펫 연습 (160선)**: 기초 구문(JS/Python/C/CSS), Git·Docker·K8s·Shell CLI, SQL 윈도우/인덱스, TypeScript·React 훅, Python 서버/Go/Rust, 보안 헤더·정규식 1줄 집중 훈련.
+8. **💻 코드 연습 (CodeLab)**: JavaScript, Python, C99, Spec/DSL 200코스(7대 트랙) 실시간 타자(Flow / 빈칸 Skeleton / 자유 수정 Sandbox / AI 리뷰 Audit) 및 자동 채점.
 
 ---
 
@@ -216,29 +249,33 @@
 
 ```text
 keyreflex-studio/
-├── .nojekyll                      # GitHub Pages 정적 자산 고속 서빙 설정
+├── .nojekyll                           # GitHub Pages 정적 자산 고속 서빙 설정
 ├── docs/
-│   ├── RELEASE_v1.6.0.md          # v1.6.0 릴리즈 노트 & 스크린샷 문서
-│   ├── RELEASE_v1.5.0.md          # v1.5.0 릴리즈 노트 & 스크린샷 문서
-│   ├── RELEASE_v1.4.0.md          # v1.4.0 릴리즈 노트
-│   └── images/                    # README 및 릴리즈 문서용 고해상도 스크린샷
+│   ├── RELEASE_v2.0.0.md               # v2.0.0 릴리즈 노트 & 스크린샷 문서
+│   ├── RELEASE_v1.6.0.md               # v1.6.0 릴리즈 노트 & 스크린샷 문서
+│   ├── RELEASE_v1.5.0.md               # v1.5.0 릴리즈 노트 & 스크린샷 문서
+│   ├── RELEASE_v1.4.0.md               # v1.4.0 릴리즈 노트
+│   └── images/                         # README 및 릴리즈 문서용 고해상도 스크린샷
 ├── js/
-│   ├── app.js                     # 핵심 훈련 모드 상태 머신, 통합 메뉴, 텔레메트리 시트 & 라인 동기화
-│   ├── data.js                    # ANSI 쿼티 & 두벌식 키보드 레이아웃, 한글 자모 데이터셋
-│   ├── handRenderer.js            # 3D 이중사출 PBT 키캡 SVG & 축 가중치 기반 2D 손 IK 렌더러
-│   ├── sound.js                   # Web Audio API 기반 기계식/무접점 타건 합성음 엔진
-│   ├── codeCurriculum.js          # 기본 알고리즘 커리큘럼 (JS, Python, C)
-│   ├── codeCurriculumExtras.js    # AI 시대 6대 트랙 · 기본 64레슨 확장 & ADR/Audit 데이터
-│   ├── curriculumBeginnerPack.js  # 자체 제작 초급 모듈 팩 (+30레슨)
-│   ├── curriculumIntermediatePack.js # 자체 제작 중급 모듈 팩 (+22레슨)
-│   ├── curriculumAdvancedPack.js  # 자체 제작 고급 모듈 팩 (+24레슨)
-│   ├── specEngine.js              # 실시간 Mermaid → SVG 다이어그램 렌더러 & JSON 스키마 검증기
-│   └── codeRunner.js              # 인브라우저 4언어(JS, Pyodide WASM, C99, Spec) 실행 샌드박스
-├── index.html                     # 메인 인터페이스 (Tactile Mech Studio & 통합 메뉴/텔레메트리 UI)
-├── styles.css                     # Tactile Mech Studio · 리사이즈 시트 · 다크 스크롤 스타일시트
-├── KeyReflex-Studio.exe           # 원클릭 무설치 단일 독립 데스크톱 실행 파일 (v1.6.0)
-├── LICENSE                        # MIT 라이선스
-└── README.md                      # 종합 프로젝트 문서
+│   ├── app.js                          # 핵심 훈련 모드 상태 머신, 스니펫/CodeLab 엔진, 통합 메뉴 & 텔레메트리
+│   ├── data.js                         # ANSI 쿼티 & 두벌식 키보드 레이아웃, 한글 자모 데이터셋
+│   ├── snippetPack.js                  # 실전·기초 1줄 스니펫 160선 (6개 카테고리)
+│   ├── handRenderer.js                 # 모노크롬 스포트라이트 3D 키캡 SVG & 반투명 2D 손 IK 렌더러
+│   ├── sound.js                        # Web Audio API 기반 기계식/무접점 타건 합성음 엔진
+│   ├── codeCurriculum.js               # 기본 알고리즘 커리큘럼 (JS, Python, C)
+│   ├── codeCurriculumExtras.js         # AI 시대 트랙 · 기본 64레슨 확장 & ADR/Audit 데이터
+│   ├── curriculumBeginnerPack.js       # 자체 제작 초급 모듈 팩 (+30레슨)
+│   ├── curriculumIntermediatePack.js   # 자체 제작 중급 모듈 팩 (+22레슨)
+│   ├── curriculumAdvancedPack.js       # 자체 제작 고급 모듈 팩 (+24레슨)
+│   ├── curriculumFoundationsPack.js    # 기초 탄탄 보강 팩 (+24 초급 레슨)
+│   ├── curriculumPracticalEraPack.js   # AI 시대 실무·보안·신뢰성 팩 (+36 중/고급 레슨)
+│   ├── specEngine.js                   # 실시간 Mermaid → SVG 다이어그램 렌더러 & JSON 스키마 검증기
+│   └── codeRunner.js                   # 인브라우저 4언어(JS, Pyodide WASM, C99, Spec) 실행 샌드박스
+├── index.html                          # 메인 인터페이스 (Minimal Studio v2.0 · 6탭 헤더 · 설정 팝오버)
+├── styles.css                          # Minimal Studio v2.0 · 스튜디오 다크 & 웜 라이트 테마 스타일시트
+├── KeyReflex-Studio.exe                # 원클릭 무설치 단일 독립 데스크톱 실행 파일 (v2.0.0)
+├── LICENSE                             # MIT 라이선스
+└── README.md                           # 종합 프로젝트 문서
 ```
 
 ---
@@ -253,6 +290,12 @@ keyreflex-studio/
 ---
 
 ## 📋 업데이트 히스토리 (Changelog)
+
+### `v2.0.0` — 미니멀리즘 UI v2.0 전면 재구축 · 웜 라이트 테마 · 스니펫 160선 · CodeLab 200코스
+- **🎨 미니멀리즘 UI v2.0 & 듀얼 테마(`스튜디오 다크` / `웜 라이트`)**: 완벽 대칭 1줄 헤더(`● keyreflex` · 6탭 · 단일 `설정` 팝오버), 모노크롬 스포트라이트 가상 키보드 + 반투명 2D 손 가이드, `Ctrl+B` 슬라이드 사이드바, 클린 2단 CodeLab 워크스페이스 적용.
+- **⚡ 실전 · 기초 1줄 스니펫 160선 (`스니펫` 탭)**: [`snippetPack.js`](js/snippetPack.js) 기반 6개 카테고리(`basics`, `cli`, `sql`, `ts_web`, `py_sys`, `sec_regex`), 영문 자판 자동 고정·복원, 한국어 요약 배지, `Ctrl+K` 통합 검색 지원.
+- **📚 CodeLab `140 → 200`코스 확장 & `보안·방어(security)` 7번째 트랙 신설**: [`curriculumFoundationsPack.js`](js/curriculumFoundationsPack.js)(+24 초급) · [`curriculumPracticalEraPack.js`](js/curriculumPracticalEraPack.js)(+36 중/고급) 추가 (`JS 64 · Python 60 · C99 48 · Spec 28`, 7트랙, `200/200` 전수 실행·버그·스켈레톤·라인해설 검증 완료).
+- **🛡️ 코드 리뷰 하드닝 & `.exe` `v2.0.0` 재빌드**: JS 무중괄호 루프/정규식 리터럴 토크나이저, C99 가상 메모리 경계(`Segmentation Fault`), `SpecEngine` ReDoS 차단, `HandRenderer` rAF 유휴 쓰기 0회 최적화, 모달 포커스 트랩/ARIA 및 SHA-256 캐시 태그 기반 16개 리소스 내장 `KeyReflex-Studio.exe` 재빌드.
 
 ### `v1.6.0` — 140코스 CodeLab 확장 · 상단 리사이즈 텔레메트리 · 통합 메뉴 정리
 - **📚 CodeLab 140코스 확장 및 전수 검증**: 자체 제작 3대 모듈 팩(`curriculumBeginnerPack.js` +30, `curriculumIntermediatePack.js` +22, `curriculumAdvancedPack.js` +24) 및 기존 커리큘럼 균형화로 총 **140레슨**(`JS 46 · Python 42 · C 34 · Spec 18`, `초급 49 · 중급 53 · 고급 38`, 6대 트랙) 구축, 전 문항 정답·버그 코드·스켈레톤·라인해설·복잡도·엣지 케이스 140/140 통과.

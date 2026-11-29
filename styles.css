@@ -1,27 +1,28 @@
 :root {
-  /* Option B: Tactile Mech Studio Palette */
-  --bg-chassis: #151419;
-  --bg-chassis-elevated: #1e1d24;
-  --bg-panel: rgba(31, 30, 37, 0.94);
-  --bg-card: #18171d;
-  --bg-oled: #100f14;
-  --border-subtle: #33303d;
-  --border-strong: #464254;
-  --bevel-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  --text-main: #f4f1ea;
-  --text-muted: #9e99a8;
-  --text-dim: #6e697a;
+  /* Studio IDE Workbench Graphite Palette (Proposal 2) */
+  --bg-chassis: #0b0d13;
+  --bg-chassis-elevated: #12151f;
+  --bg-panel: rgba(22, 26, 38, 0.96);
+  --bg-card: #141824;
+  --bg-oled: #0e111a;
+  --border-subtle: #222738;
+  --border-strong: #2f3750;
+  --bevel-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --text-main: #f1f5f9;
+  --text-muted: #94a3b8;
+  --text-dim: #64748b;
   --accent-orange: #f97316;
   --accent-orange-bright: #fb923c;
   --accent-teal: #14b8a6;
   --accent-teal-bright: #2dd4bf;
-  --accent-blue: #fb923c;
+  --accent-sky: #38bdf8;
+  --accent-blue: #38bdf8;
   --accent-indigo: #818cf8;
   --accent-emerald: #14b8a6;
   --accent-rose: #f43f5e;
   --accent-amber: #f59e0b;
   --keycap-cream: #e6e1d6;
-  --keycap-charcoal: #3b3946;
+  --keycap-charcoal: #2e3447;
 }
 
 * {
@@ -32,8 +33,7 @@
 
 body {
   font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', 'Segoe UI', sans-serif;
-  background:
-    radial-gradient(circle at 50% -15%, #2a2733 0%, #18171c 46%, #111015 100%);
+  background: radial-gradient(circle at 50% -15%, #161c2c 0%, #0d1018 48%, #090b10 100%);
   color: var(--text-main);
   min-height: 100vh;
   display: flex;
@@ -41,6 +41,7 @@ body {
   align-items: center;
   padding: 12px 18px 24px;
   overflow-x: hidden;
+  transition: background 0.2s ease, color 0.2s ease;
 }
 
 .app-container {
@@ -2316,6 +2317,41 @@ body.is-codelab-active .telemetry-dock-wrap:not(.is-open) {
 .test-case-badge {
   font-size: 10.5px;
   font-weight: 700;
+}
+
+.test-case-badge.is-pending {
+  color: var(--text-muted);
+}
+
+.test-case-badge.is-pass,
+.test-actual-code.is-pass {
+  color: #34d399;
+}
+
+.test-case-badge.is-fail,
+.test-actual-code.is-fail {
+  color: #f87171;
+}
+
+.test-actual-val {
+  font-size: 11px;
+  font-family: 'JetBrains Mono', Consolas, monospace;
+  color: var(--text-muted);
+}
+
+.line-hint-code {
+  color: var(--text-main);
+  font-family: 'JetBrains Mono', Consolas, monospace;
+  margin-right: 6px;
+}
+
+.line-hint-explain {
+  color: var(--text-muted);
+}
+
+.explain-empty-desc {
+  color: var(--text-muted);
+  font-size: 13px;
 }
 
 .test-case-details {
@@ -5081,4 +5117,2039 @@ body.general-kbd-hidden:not(.is-codelab-active) .keyboard-canvas-panel {
   .hub-shortcuts-grid {
     grid-template-columns: 1fr;
   }
+}
+
+
+/* ==========================================================================
+   v1.7 Workbench: CodeLab 인라인 모드 스위처 & 테마 선택 칩
+   ========================================================================== */
+.codelab-quick-modes {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px;
+  border-radius: 8px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+}
+
+.codelab-qmode-btn {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.14s ease;
+}
+
+.codelab-qmode-btn:hover {
+  color: var(--text-main);
+  background: rgba(148, 163, 184, 0.1);
+}
+
+.codelab-qmode-btn.active {
+  background: rgba(56, 189, 248, 0.16);
+  border-color: rgba(56, 189, 248, 0.5);
+  color: #7dd3fc;
+}
+
+.pop-theme-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.pop-theme-btn {
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-strong);
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.pop-theme-btn:hover {
+  color: var(--text-main);
+}
+
+.pop-theme-btn.active {
+  background: rgba(20, 184, 166, 0.16);
+  border-color: rgba(45, 212, 191, 0.65);
+  color: #5eead4;
+}
+
+/* ==========================================================================
+   Slide-Over Workbench Drawer (Proposal 2 Collapsible Overlay)
+   ========================================================================== */
+.wb-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 8, 15, 0.56);
+  backdrop-filter: blur(2px);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 160;
+  transition: opacity 0.18s ease;
+}
+
+.wb-drawer-backdrop.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.wb-drawer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: min(268px, 86vw);
+  background: #11141e;
+  border-right: 1px solid #232a3d;
+  box-shadow: 14px 0 38px rgba(0, 0, 0, 0.52);
+  display: flex;
+  flex-direction: column;
+  padding: 14px 12px 12px;
+  gap: 10px;
+  z-index: 165;
+  transform: translateX(-104%);
+  visibility: hidden;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.2s;
+}
+
+.wb-drawer.is-open {
+  transform: translateX(0);
+  visibility: visible;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s;
+}
+
+.wb-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 4px 10px;
+  border-bottom: 1px solid #1e2436;
+}
+
+.wb-drawer-brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.wb-drawer-logo {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  background: linear-gradient(180deg, #f97316, #c2410c);
+  color: #ffffff;
+  font-weight: 900;
+  font-size: 14px;
+  display: grid;
+  place-items: center;
+}
+
+.wb-drawer-brand-text {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.wb-drawer-brand-text strong {
+  font-size: 14px;
+  font-weight: 800;
+  color: #f1f5f9;
+}
+
+.wb-drawer-ver {
+  font-family: 'JetBrains Mono', Consolas, monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #38bdf8;
+}
+
+.wb-drawer-close-btn {
+  padding: 4px 10px;
+  border-radius: 7px;
+  background: #171c2b;
+  border: 1px solid #283047;
+  color: #cbd5e1;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.wb-drawer-close-btn:hover {
+  border-color: #38bdf8;
+  color: #f8fafc;
+}
+
+.wb-drawer-search-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 11px;
+  border-radius: 9px;
+  background: #0b0e16;
+  border: 1px solid #252d42;
+  color: #94a3b8;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.wb-drawer-search-btn:hover {
+  border-color: #38bdf8;
+  color: #e2e8f0;
+}
+
+.wb-drawer-search-btn kbd {
+  font-family: 'JetBrains Mono', Consolas, monospace;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: #192030;
+  color: #94a3b8;
+}
+
+.wb-drawer-nav {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-right: 2px;
+}
+
+.wb-nav-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.wb-nav-label {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #64748b;
+  padding: 4px 8px;
+}
+
+.wb-nav-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border: none;
+  border-left: 3px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: #94a3b8;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.14s ease;
+}
+
+.wb-nav-item:hover {
+  background: rgba(148, 163, 184, 0.08);
+  color: #e2e8f0;
+}
+
+.wb-nav-item.active {
+  background: rgba(56, 189, 248, 0.12);
+  border-left-color: #38bdf8;
+  color: #f0f9ff;
+  font-weight: 700;
+}
+
+.wb-nav-badge {
+  font-family: 'JetBrains Mono', Consolas, monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #1a2132;
+  color: #94a3b8;
+  flex-shrink: 0;
+}
+
+.wb-nav-item.active .wb-nav-badge {
+  background: rgba(56, 189, 248, 0.22);
+  color: #7dd3fc;
+}
+
+.wb-prog-card {
+  margin-top: 6px;
+  padding: 10px 10px;
+  border-radius: 10px;
+  background: #0c0f17;
+  border: 1px solid #22293c;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+}
+
+.wb-prog-card:hover {
+  border-color: #38bdf8;
+}
+
+.wb-prog-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+.wb-prog-top strong {
+  color: #38bdf8;
+  font-family: 'JetBrains Mono', Consolas, monospace;
+}
+
+.wb-prog-track {
+  width: 100%;
+  height: 5px;
+  background: #1d2334;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.wb-prog-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #14b8a6, #38bdf8);
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
+.wb-prog-sub {
+  font-size: 11px;
+  font-weight: 700;
+  color: #7dd3fc;
+}
+
+.wb-drawer-footer {
+  border-top: 1px solid #1e2436;
+  padding-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.wb-theme-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 6px;
+}
+
+.wb-theme-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #94a3b8;
+}
+
+.wb-theme-seg {
+  display: inline-flex;
+  gap: 3px;
+  padding: 2px;
+  border-radius: 8px;
+  background: #0b0e16;
+  border: 1px solid #232a3e;
+}
+
+.wb-theme-btn {
+  border: none;
+  background: transparent;
+  color: #94a3b8;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.wb-theme-btn.active {
+  background: #1c2438;
+  color: #f8fafc;
+}
+
+.wb-foot-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #cbd5e1;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.wb-foot-item:hover {
+  background: rgba(148, 163, 184, 0.08);
+  border-color: #252c40;
+}
+
+/* ==========================================================================
+   Warm Daylight Light Theme (body.theme-warm-light — Proposal 3)
+   ========================================================================== */
+body.theme-warm-light {
+  --bg-chassis: #f5f2eb;
+  --bg-chassis-elevated: #ece6dc;
+  --bg-panel: #ffffff;
+  --bg-card: #faf8f4;
+  --bg-oled: #f4f1ea;
+  --border-subtle: #dfdad0;
+  --border-strong: #c9c2b5;
+  --bevel-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --text-main: #18181b;
+  --text-muted: #57534e;
+  --text-dim: #78716c;
+  --accent-orange: #ea580c;
+  --accent-orange-bright: #c2410c;
+  --accent-teal: #0d9488;
+  --accent-teal-bright: #0f766e;
+  --accent-sky: #0284c7;
+  background: linear-gradient(180deg, #f5f2eb 0%, #ebe6dc 100%);
+  color: var(--text-main);
+}
+
+body.theme-warm-light .top-header,
+body.theme-warm-light .stage-wrapper,
+body.theme-warm-light .keyboard-canvas-panel,
+body.theme-warm-light .telemetry-sheet,
+body.theme-warm-light .settings-popover,
+body.theme-warm-light .studio-menu-modal,
+body.theme-warm-light .codelab-modal-content {
+  background: #ffffff;
+  border-color: #dfdad0;
+  box-shadow: 0 6px 24px rgba(24, 24, 27, 0.08);
+  color: #18181b;
+}
+
+body.theme-warm-light .hw-model-badge {
+  background: #fff7ed;
+  border-color: #fdba74;
+  color: #c2410c;
+}
+
+body.theme-warm-light .studio-menu-trigger {
+  background: #fff7ed;
+  border-color: #fb923c;
+  color: #c2410c;
+}
+
+body.theme-warm-light .studio-menu-trigger:hover,
+body.theme-warm-light .studio-menu-trigger.active {
+  background: #ffedd5;
+  color: #9a3412;
+}
+
+body.theme-warm-light .menu-kbd-hint {
+  background: #ffffff;
+  border-color: #fdba74;
+  color: #c2410c;
+}
+
+body.theme-warm-light .studio-breadcrumb-text {
+  color: #57534e;
+}
+
+body.theme-warm-light .settings-menu-trigger {
+  background: #f4f1ea;
+  border-color: #d6d0c4;
+  color: #27272a;
+}
+
+body.theme-warm-light .telemetry-pull-tab {
+  background: #ffffff;
+  border-color: #dfdad0;
+  color: #3f3f46;
+  box-shadow: 0 2px 8px rgba(24, 24, 27, 0.06);
+}
+
+body.theme-warm-light .telemetry-sheet-head {
+  border-bottom-color: #e5e0d5;
+}
+
+body.theme-warm-light .telemetry-kpi-card,
+body.theme-warm-light .telemetry-hand-col {
+  background: #faf8f4;
+  border-color: #e5e0d5;
+}
+
+body.theme-warm-light .telemetry-kpi-val {
+  color: #0f766e;
+}
+
+body.theme-warm-light .telemetry-finger-bar-bg {
+  background: #e5e0d5;
+}
+
+body.theme-warm-light .telemetry-weak-tag {
+  background: #fff7ed;
+  border-color: #fdba74;
+  color: #c2410c;
+}
+
+body.theme-warm-light .telemetry-head-btn,
+body.theme-warm-light .secondary-btn {
+  background: #f4f1ea;
+  border-color: #d6d0c4;
+  color: #27272a;
+}
+
+body.theme-warm-light .telemetry-head-btn.active {
+  background: #ccfbf1;
+  border-color: #0d9488;
+  color: #0f766e;
+}
+
+/* Warm Light Slide-Over Drawer */
+body.theme-warm-light .wb-drawer-backdrop {
+  background: rgba(24, 24, 27, 0.28);
+}
+
+body.theme-warm-light .wb-drawer {
+  background: #faf8f4;
+  border-right-color: #dfdad0;
+  box-shadow: 12px 0 32px rgba(24, 24, 27, 0.14);
+}
+
+body.theme-warm-light .wb-drawer-head,
+body.theme-warm-light .wb-drawer-footer {
+  border-color: #e5e0d5;
+}
+
+body.theme-warm-light .wb-drawer-brand-text strong {
+  color: #18181b;
+}
+
+body.theme-warm-light .wb-drawer-ver {
+  color: #0f766e;
+}
+
+body.theme-warm-light .wb-drawer-close-btn,
+body.theme-warm-light .wb-drawer-search-btn,
+body.theme-warm-light .wb-prog-card {
+  background: #ffffff;
+  border-color: #dfdad0;
+  color: #3f3f46;
+}
+
+body.theme-warm-light .wb-drawer-search-btn kbd,
+body.theme-warm-light .wb-nav-badge {
+  background: #efeae0;
+  color: #57534e;
+}
+
+body.theme-warm-light .wb-nav-item {
+  color: #3f3f46;
+}
+
+body.theme-warm-light .wb-nav-item:hover,
+body.theme-warm-light .wb-foot-item:hover {
+  background: rgba(24, 24, 27, 0.05);
+  color: #18181b;
+}
+
+body.theme-warm-light .wb-nav-item.active {
+  background: #f0fdfa;
+  border-left-color: #0d9488;
+  color: #0f766e;
+}
+
+body.theme-warm-light .wb-nav-item.active .wb-nav-badge,
+body.theme-warm-light .wb-prog-top strong,
+body.theme-warm-light .wb-prog-sub {
+  color: #0f766e;
+}
+
+body.theme-warm-light .wb-nav-item.active .wb-nav-badge {
+  background: #ccfbf1;
+}
+
+body.theme-warm-light .wb-prog-track,
+body.theme-warm-light .wb-theme-seg {
+  background: #ece6dc;
+  border-color: #d6d0c4;
+}
+
+body.theme-warm-light .wb-theme-btn {
+  color: #57534e;
+}
+
+body.theme-warm-light .wb-theme-btn.active {
+  background: #ffffff;
+  color: #0f766e;
+  box-shadow: 0 1px 3px rgba(24, 24, 27, 0.12);
+}
+
+body.theme-warm-light .wb-foot-item,
+body.theme-warm-light .wb-theme-label {
+  color: #3f3f46;
+}
+
+/* Warm Light Practice & Diagnostic Stages */
+body.theme-warm-light .finger-guide-pill {
+  background: #f8f6f2;
+  border-color: #e2ddd2;
+  color: #18181b;
+}
+
+body.theme-warm-light .reflex-signal-box.state-idle {
+  background: linear-gradient(180deg, #faf8f4, #f4f1ea);
+  border-color: #dfdad0;
+}
+
+body.theme-warm-light .reflex-signal-box.state-waiting {
+  background: #fff1f2;
+  border-color: #fb7185;
+}
+
+body.theme-warm-light .reflex-signal-box.state-go,
+body.theme-warm-light .reflex-signal-box.state-active {
+  background: #f0fdfa;
+  border-color: #14b8a6;
+}
+
+body.theme-warm-light .reflex-main-title,
+body.theme-warm-light .position-main-char,
+body.theme-warm-light .hw-title {
+  color: #18181b;
+}
+
+body.theme-warm-light .position-card {
+  background: #fff7ed;
+  border-color: #fdba74;
+}
+
+body.theme-warm-light .target-text-box {
+  background: #faf8f4;
+  border-color: #e5e0d5;
+  color: #18181b;
+}
+
+body.theme-warm-light .prompt-char {
+  color: #3f3f46;
+}
+
+body.theme-warm-light .prompt-char.space-char {
+  color: rgba(87, 83, 78, 0.35);
+}
+
+body.theme-warm-light .prompt-char.char-correct {
+  color: #0f766e;
+}
+
+body.theme-warm-light .prompt-char.char-current {
+  background: #ffedd5;
+  color: #9a3412;
+  border-bottom-color: #ea580c;
+}
+
+body.theme-warm-light #typing-input {
+  background: #ffffff;
+  border-color: #c9c2b5;
+  color: #18181b;
+}
+
+body.theme-warm-light #typing-input::placeholder {
+  color: #78716c;
+}
+
+body.theme-warm-light .hw-stat-box,
+body.theme-warm-light .hw-log-stream {
+  background: #faf8f4;
+  border-color: #e5e0d5;
+  color: #27272a;
+}
+
+body.theme-warm-light .keyboard-legend-row,
+body.theme-warm-light .keyboard-hint-text {
+  color: #57534e;
+}
+
+/* Warm Light CodeLab */
+body.theme-warm-light .codelab-header {
+  background: #f8f6f2;
+  border-color: #e5e0d5;
+}
+
+body.theme-warm-light .codelab-progress-pill {
+  background: #f0fdfa;
+  border-color: #99f6e4;
+  color: #0f766e;
+}
+
+body.theme-warm-light .codelab-quick-modes {
+  background: #ece6dc;
+  border-color: #d6d0c4;
+}
+
+body.theme-warm-light .codelab-qmode-btn {
+  color: #57534e;
+}
+
+body.theme-warm-light .codelab-qmode-btn.active {
+  background: #ffffff;
+  border-color: #0d9488;
+  color: #0f766e;
+  box-shadow: 0 1px 3px rgba(24, 24, 27, 0.08);
+}
+
+body.theme-warm-light .codelab-run-btn {
+  background: #0d9488;
+  border-color: #0f766e;
+  color: #ffffff;
+}
+
+body.theme-warm-light .codelab-editor-panel,
+body.theme-warm-light .codelab-side-panel,
+body.theme-warm-light .codelab-unified-panel {
+  background: #ffffff;
+  border-color: #dfdad0;
+  color: #18181b;
+  box-shadow: none;
+}
+
+body.theme-warm-light .editor-header,
+body.theme-warm-light .codelab-editor-footer,
+body.theme-warm-light .unified-panel-header,
+body.theme-warm-light .desc-tabs-bar,
+body.theme-warm-light .codelab-panel-statusbar {
+  background: #f8f6f2;
+  border-color: #e5e0d5;
+  color: #3f3f46;
+}
+
+body.theme-warm-light .editor-filename {
+  color: #c2410c;
+}
+
+body.theme-warm-light .editor-shortcut-hint,
+body.theme-warm-light .editor-footer-hint,
+body.theme-warm-light #codelab-current-line-hint {
+  color: #3f3f46;
+}
+
+body.theme-warm-light .line-hint-code {
+  color: #18181b;
+}
+
+body.theme-warm-light .line-hint-explain {
+  color: #57534e;
+}
+
+body.theme-warm-light .test-case-badge.is-pass,
+body.theme-warm-light .test-actual-code.is-pass {
+  color: #047857;
+}
+
+body.theme-warm-light .test-case-badge.is-fail,
+body.theme-warm-light .test-actual-code.is-fail {
+  color: #be123c;
+}
+
+body.theme-warm-light .spec-diagram-svg {
+  --spec-diamond-bg: #fff7ed;
+}
+
+body.theme-warm-light .spec-svg-msg-text,
+body.theme-warm-light .spec-svg-node-text,
+body.theme-warm-light .spec-svg-actor-text {
+  fill: #18181b;
+}
+
+body.theme-warm-light .spec-svg-node:not(.is-diamond),
+body.theme-warm-light .spec-svg-actor {
+  fill: #ffffff;
+}
+
+body.theme-warm-light .spec-svg-node.is-diamond {
+  fill: #fff7ed;
+}
+
+body.theme-warm-light .spec-svg-edge-bg {
+  fill: #ffffff;
+  stroke: #c9c2b5;
+}
+
+body.theme-warm-light .spec-svg-edge-text {
+  fill: #c2410c;
+}
+
+body.theme-warm-light .spec-svg-lifeline {
+  stroke: #cbd5e1;
+}
+
+body.theme-warm-light .editor-tool-btn,
+body.theme-warm-light .editor-footer-modal-btn,
+body.theme-warm-light .wide-toggle-pill,
+body.theme-warm-light .panel-status-test-btn {
+  background: #ffffff;
+  border-color: #d6d0c4;
+  color: #27272a;
+}
+
+body.theme-warm-light .line-numbers {
+  background: #f8f6f2;
+  border-right-color: #e5e0d5;
+  color: #78716c;
+}
+
+body.theme-warm-light .editor-body {
+  background: #ffffff;
+}
+
+body.theme-warm-light .code-line.current-line,
+body.theme-warm-light .code-line.active-line {
+  background: #fff7ed;
+}
+
+body.theme-warm-light .tok-kw   { color: #6d28d9; }
+body.theme-warm-light .tok-type { color: #b45309; }
+body.theme-warm-light .tok-fn   { color: #0369a1; }
+body.theme-warm-light .tok-str  { color: #15803d; }
+body.theme-warm-light .tok-num  { color: #7c3aed; }
+body.theme-warm-light .tok-meta { color: #be185d; }
+body.theme-warm-light .tok-op   { color: #334155; }
+body.theme-warm-light .tok-id   { color: #1e293b; }
+body.theme-warm-light .tok-cm   { color: #64748b; }
+
+body.theme-warm-light .code-char.char-pending {
+  opacity: 0.88;
+}
+
+body.theme-warm-light .code-char.char-pending:not([class*="tok-"]) {
+  color: #334155;
+}
+
+body.theme-warm-light .code-char.char-correct:not([class*="tok-"]) {
+  color: #18181b;
+}
+
+body.theme-warm-light .code-char.char-current {
+  background: #ea580c;
+  color: #ffffff;
+  opacity: 1;
+}
+
+body.theme-warm-light .sandbox-highlight-pre {
+  color: #1e293b;
+}
+
+body.theme-warm-light .sandbox-code-textarea {
+  caret-color: #ea580c;
+}
+
+body.theme-warm-light .problem-title,
+body.theme-warm-light .problem-desc-text,
+body.theme-warm-light .codelab-typing-metrics,
+body.theme-warm-light .codelab-typing-metrics b,
+body.theme-warm-light .metric-mini,
+body.theme-warm-light .metric-mini b {
+  color: #18181b;
+}
+
+body.theme-warm-light .complexity-badge {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+  color: #334155;
+}
+
+body.theme-warm-light .tier-pill.tier-1 {
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+  color: #047857;
+}
+
+body.theme-warm-light .desc-tab-btn {
+  background: transparent;
+  border-color: #e2ddd2;
+  color: #57534e;
+}
+
+body.theme-warm-light .desc-tab-btn.active {
+  background: #ffffff;
+  border-color: #0d9488;
+  color: #0f766e;
+}
+
+body.theme-warm-light .quick-concept-tag {
+  background: #f0fdfa;
+  border-color: #99f6e4;
+  color: #0f766e;
+}
+
+body.theme-warm-light .line-explain-item,
+body.theme-warm-light .test-case-item,
+body.theme-warm-light .console-output,
+body.theme-warm-light .codelab-adr-card,
+body.theme-warm-light .codelab-refactor-card,
+body.theme-warm-light .codelab-diagram-preview {
+  background: #faf8f4;
+  border-color: #e5e0d5;
+  color: #27272a;
+}
+
+body.theme-warm-light .line-explain-item.active-line {
+  background: #fff7ed;
+  border-color: #fb923c;
+}
+
+body.theme-warm-light .test-case-item.test-passed {
+  background: #f0fdfa;
+  border-color: #5eead4;
+}
+
+body.theme-warm-light .test-case-item.test-failed {
+  background: #fff1f2;
+  border-color: #fda4af;
+}
+
+body.theme-warm-light .codelab-kbd-dock-bar {
+  background: #faf8f4;
+  border-color: #dfdad0;
+  color: #27272a;
+}
+
+/* Warm Light Popover & Unified Menu & Hub */
+body.theme-warm-light .pop-tile,
+body.theme-warm-light .pop-sound-btn,
+body.theme-warm-light .pop-theme-btn,
+body.theme-warm-light .pop-mini-btn,
+body.theme-warm-light .sub-filter-btn,
+body.theme-warm-light .menu-mode-card,
+body.theme-warm-light .menu-course-card,
+body.theme-warm-light .hub-setting-row,
+body.theme-warm-light .hub-sound-card,
+body.theme-warm-light .dock-action-btn {
+  background: #faf8f4;
+  border-color: #dfdad0;
+  color: #27272a;
+}
+
+body.theme-warm-light .pop-tile.is-active-teal,
+body.theme-warm-light .pop-theme-btn.active {
+  background: #f0fdfa;
+  border-color: #0d9488;
+  color: #0f766e;
+}
+
+body.theme-warm-light .pop-tile.is-active-orange,
+body.theme-warm-light .pop-sound-btn.active,
+body.theme-warm-light .hub-sound-card.active {
+  background: #fff7ed;
+  border-color: #ea580c;
+  color: #c2410c;
+}
+
+body.theme-warm-light .menu-search-header,
+body.theme-warm-light .menu-rail,
+body.theme-warm-light .menu-quick-dock,
+body.theme-warm-light .hub-footer {
+  background: #faf8f4;
+  border-color: #e5e0d5;
+}
+
+body.theme-warm-light .menu-search-input {
+  background: #ffffff;
+  border-color: #d6d0c4;
+  color: #18181b;
+}
+
+body.theme-warm-light .menu-rail-btn {
+  color: #3f3f46;
+}
+
+body.theme-warm-light .menu-rail-btn.active {
+  background: #ffffff;
+  border-color: #0d9488;
+  color: #0f766e;
+}
+
+body.theme-warm-light .menu-course-card.is-current {
+  background: #f0fdfa;
+  border-color: #0d9488;
+}
+
+/* ==========================================================================
+   Minimalist Design System v2.0 — Borderless Single Canvas & Monochrome Spotlight
+   ========================================================================== */
+:root {
+  --bg-chassis: #111317;
+  --bg-chassis-elevated: #171a20;
+  --bg-panel: #15181e;
+  --bg-card: #171a21;
+  --bg-oled: #0e1014;
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.14);
+  --bevel-highlight: none;
+  --text-main: #eef0f4;
+  --text-muted: #8b92a1;
+  --text-dim: #5d6473;
+  --accent-orange: #f97316;
+  --accent-orange-bright: #fb923c;
+  --accent-teal: #14b8a6;
+  --accent-teal-bright: #2dd4bf;
+}
+
+body {
+  background: #111317;
+  color: var(--text-main);
+  min-height: 100vh;
+  padding: 10px 24px 14px;
+}
+
+.app-container {
+  max-width: 1320px;
+  gap: 8px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* 1. Top 1-Line Pure Minimal Header (3-column centered symmetry) */
+.top-header {
+  height: 44px;
+  padding: 0 2px 8px;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--border-subtle);
+  border-radius: 0;
+  box-shadow: none;
+  gap: 16px;
+}
+
+.header-left-group {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+
+.brand-group {
+  gap: 8px;
+}
+
+.brand-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent-orange);
+  flex-shrink: 0;
+}
+
+.brand-title h1 {
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-main);
+}
+
+.minimal-nav {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.min-nav-btn {
+  background: transparent;
+  border: none;
+  border-radius: 7px;
+  padding: 5px 12px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+  box-shadow: none;
+  transition: color 0.14s ease, background 0.14s ease;
+}
+
+.min-nav-btn:hover {
+  color: var(--text-main);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.min-nav-btn.active {
+  background: rgba(255, 255, 255, 0.09);
+  color: #ffffff;
+  border-color: transparent;
+  font-weight: 600;
+  box-shadow: none;
+}
+
+.header-controls {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.pop-tools-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.pop-tool-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 7px 9px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.pop-tool-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: var(--border-strong);
+}
+
+.pop-tool-btn.active {
+  background: rgba(20, 184, 166, 0.14);
+  border-color: rgba(45, 212, 191, 0.45);
+  color: var(--accent-teal-bright);
+}
+
+.pop-tool-btn kbd {
+  font-family: 'JetBrains Mono', Consolas, monospace;
+  font-size: 9.5px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+body.theme-warm-light .pop-tool-btn {
+  background: #faf8f4;
+  border-color: #dfdad0;
+  color: #27272a;
+}
+
+body.theme-warm-light .pop-tool-btn:hover {
+  background: #f2efe8;
+  border-color: #c9c2b5;
+}
+
+body.theme-warm-light .pop-tool-btn.active {
+  background: #f0fdfa;
+  border-color: #0d9488;
+  color: #0f766e;
+}
+
+.min-util-btn,
+.settings-menu-trigger {
+  height: 29px;
+  padding: 0 10px;
+  border-radius: 7px;
+  background: transparent;
+  border: 1px solid transparent;
+  box-shadow: none;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.14s ease, background 0.14s ease, border-color 0.14s ease;
+}
+
+.min-util-btn:hover,
+.settings-menu-trigger:hover,
+.settings-menu-trigger.active {
+  color: var(--text-main);
+  background: rgba(255, 255, 255, 0.06);
+  border-color: transparent;
+}
+
+.min-util-btn.is-muted {
+  opacity: 0.55;
+}
+
+/* Telemetry Sheet Minimalist Flat Look */
+.telemetry-dock-wrap {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+.telemetry-sheet {
+  background: #15181e;
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+}
+
+/* 2. Borderless Central Stage */
+.stage-wrapper {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  border-radius: 0;
+  padding: 8px 0 4px;
+  min-height: 0;
+}
+
+.stage-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 2px 6px;
+  min-height: 30px;
+}
+
+.inline-subbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.reflex-variant-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.subbar-sep {
+  width: 1px;
+  height: 12px;
+  background: var(--border-strong);
+  margin: 0 4px;
+}
+
+.inline-subfilter-chips {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.sub-chip,
+.inline-subfilter-chips .sub-filter-btn {
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  padding: 4px 9px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+  cursor: pointer;
+  box-shadow: none;
+  transition: color 0.14s ease, background 0.14s ease;
+}
+
+.sub-chip:hover,
+.inline-subfilter-chips .sub-filter-btn:hover {
+  color: var(--text-main);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.sub-chip.active,
+.inline-subfilter-chips .sub-filter-btn.active {
+  background: rgba(249, 115, 22, 0.14);
+  color: var(--accent-orange-bright);
+  border-color: transparent;
+  font-weight: 600;
+  box-shadow: none;
+}
+
+.finger-guide-pill {
+  background: transparent;
+  border: none;
+  padding: 2px 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+  box-shadow: none;
+}
+
+.finger-guide-pill .badge-dot {
+  width: 7px;
+  height: 7px;
+  background: var(--accent-orange);
+}
+
+/* Reflex Stage Minimal */
+#reflex-stage {
+  padding: 14px 0 10px;
+}
+
+.reflex-signal-box {
+  background: #15181e;
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  box-shadow: none;
+  max-width: 680px;
+  padding: 28px 32px;
+}
+
+.reflex-signal-box.state-idle {
+  background: #15181e;
+  border-color: var(--border-subtle);
+}
+
+.reflex-signal-box.state-waiting {
+  background: rgba(244, 63, 94, 0.07);
+  border-color: rgba(244, 63, 94, 0.35);
+}
+
+.reflex-signal-box.state-go,
+.reflex-signal-box.state-active {
+  background: rgba(20, 184, 166, 0.08);
+  border-color: rgba(20, 184, 166, 0.45);
+}
+
+.reflex-badge {
+  background: rgba(255, 255, 255, 0.06);
+  border: none;
+  color: var(--text-muted);
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 3px 10px;
+}
+
+.reflex-main-title {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.primary-action-btn {
+  background: var(--accent-orange);
+  border: none;
+  color: #ffffff;
+  font-weight: 600;
+  border-radius: 8px;
+  padding: 9px 22px;
+  box-shadow: none;
+}
+
+.primary-action-btn:hover {
+  background: #ea580c;
+  transform: none;
+}
+
+/* Practice Stage (Monkeytype-inspired Airy Canvas) */
+#practice-stage {
+  padding: 18px 0 12px;
+  gap: 14px;
+}
+
+.position-card {
+  background: #15181e;
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  box-shadow: none;
+}
+
+.code-lang-pill.mode-literature {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-size: 12.5px;
+  font-weight: 500;
+  padding: 0;
+}
+
+.target-text-box {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 8px 16px;
+  font-size: 24px;
+  line-height: 1.65;
+  max-width: 920px;
+  justify-content: center;
+  text-align: center;
+}
+
+.typing-input-wrap {
+  max-width: 560px;
+  width: 100%;
+}
+
+#typing-input {
+  background: transparent;
+  border: none;
+  border-bottom: 1.5px solid var(--border-strong);
+  border-radius: 0;
+  padding: 8px 4px;
+  font-size: 18px;
+  text-align: center;
+  box-shadow: none;
+}
+
+#typing-input:focus {
+  border-bottom-color: var(--accent-orange);
+  box-shadow: none;
+}
+
+.next-preview-text {
+  font-size: 12.5px;
+  color: var(--text-dim);
+  max-width: 820px;
+  text-align: center;
+}
+
+/* 3. Clean 2-Column CodeLab Minimal */
+.codelab-header {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 0 0 8px 0;
+  box-shadow: none;
+}
+
+.codelab-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: nowrap;
+}
+
+.codelab-nav-inline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.codelab-lang-selector {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 2px;
+  flex-shrink: 0;
+}
+
+.codelab-lang-btn {
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px;
+  cursor: pointer;
+}
+
+.codelab-lang-btn:hover {
+  color: var(--text-main);
+}
+
+.codelab-lang-btn.active {
+  background: rgba(255, 255, 255, 0.11);
+  color: #ffffff;
+}
+
+.codelab-select {
+  height: 29px;
+  background: #171a21;
+  border: 1px solid var(--border-subtle);
+  border-radius: 7px;
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 12px;
+  padding: 0 8px;
+  cursor: pointer;
+  outline: none;
+}
+
+.codelab-select:focus {
+  border-color: var(--accent-teal);
+}
+
+.codelab-track-select {
+  max-width: 96px;
+  flex-shrink: 0;
+}
+
+.codelab-course-select {
+  min-width: 170px;
+  max-width: 260px;
+  flex: 0 1 240px;
+}
+
+.codelab-step-nav {
+  display: inline-flex;
+  gap: 3px;
+  flex-shrink: 0;
+}
+
+.codelab-step-btn {
+  width: 28px;
+  height: 29px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  line-height: 1;
+}
+
+.codelab-progress-pill {
+  font-family: 'JetBrains Mono', Consolas, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: transparent;
+  border: none;
+  padding: 0 4px;
+  flex-shrink: 0;
+}
+
+.codelab-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.codelab-quick-modes {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 2px;
+}
+
+.codelab-qmode-btn {
+  padding: 4px 10px;
+  font-size: 12px;
+  border-radius: 6px;
+  border: none;
+}
+
+.codelab-qmode-btn.active {
+  background: rgba(20, 184, 166, 0.16);
+  color: var(--accent-teal-bright);
+  border: none;
+}
+
+.secondary-btn {
+  height: 29px;
+  padding: 0 10px;
+  background: transparent;
+  border: 1px solid var(--border-subtle);
+  border-radius: 7px;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 500;
+  box-shadow: none;
+}
+
+.secondary-btn:hover {
+  color: var(--text-main);
+  background: rgba(255, 255, 255, 0.05);
+  border-color: var(--border-strong);
+}
+
+.codelab-run-btn {
+  height: 29px;
+  padding: 0 14px;
+  background: #0d9488;
+  border: none;
+  border-radius: 7px;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow: none;
+}
+
+.codelab-run-btn:hover {
+  background: #0f766e;
+}
+
+/* CodeLab Split View Sizing (Zero Scroll Overflow at 1440x920) */
+.codelab-split-view {
+  height: clamp(305px, calc(100vh - 432px), 425px);
+  min-height: 305px;
+}
+
+body.codelab-kbd-hidden .codelab-split-view {
+  height: clamp(460px, calc(100vh - 170px), 700px);
+}
+
+body.is-codelab-active .codelab-editor-panel,
+.codelab-editor-panel,
+.codelab-editor-panel:focus-within,
+.codelab-side-panel,
+.codelab-unified-panel {
+  background: #15181e;
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  box-shadow: none;
+}
+
+.codelab-editor-panel:focus-within {
+  border-color: var(--border-strong);
+}
+
+.codelab-side-panel {
+  border: none;
+  background: transparent;
+}
+
+.editor-header {
+  height: 34px;
+  padding: 0 12px;
+  background: #181c23;
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.editor-header-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.editor-filename {
+  color: var(--text-main);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.editor-shortcut-hint {
+  color: var(--text-dim);
+  font-size: 11px;
+}
+
+.editor-header-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.codelab-typing-metrics {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.editor-body {
+  background: #111317;
+}
+
+.line-numbers {
+  background: #13161b;
+  border-right: 1px solid var(--border-subtle);
+  color: var(--text-dim);
+}
+
+.codelab-editor-footer {
+  height: 32px;
+  padding: 0 12px;
+  background: #181c23;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.editor-footer-hint {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.line-hint-num {
+  color: var(--accent-orange-bright);
+  margin-right: 6px;
+}
+
+.editor-footer-modal-btn {
+  background: transparent;
+  border: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+  font-size: 11px;
+  padding: 3px 9px;
+  border-radius: 6px;
+}
+
+.unified-panel-header {
+  background: #181c23;
+  border-bottom: 1px solid var(--border-subtle);
+  padding: 10px 14px 8px;
+}
+
+.tier-pill {
+  background: rgba(255, 255, 255, 0.06);
+  border: none;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.complexity-badge {
+  background: transparent;
+  border: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+}
+
+.desc-tabs-bar {
+  background: #181c23;
+  border-bottom: 1px solid var(--border-subtle);
+  padding: 0 12px;
+  gap: 12px;
+}
+
+.desc-tab-btn {
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  padding: 7px 2px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.desc-tab-btn.active {
+  background: transparent;
+  border-color: transparent;
+  border-bottom-color: var(--accent-teal);
+  color: var(--text-main);
+  font-weight: 600;
+}
+
+.concept-chip {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.codelab-panel-statusbar {
+  height: 32px;
+  padding: 0 12px;
+  background: #181c23;
+  border-top: 1px solid var(--border-subtle);
+}
+
+/* 4. Borderless Monochrome Keyboard Canvas */
+.keyboard-canvas-panel {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 4px 0 0;
+}
+
+#keyboard-hand-svg {
+  max-height: 318px;
+}
+
+body.is-codelab-active #keyboard-hand-svg {
+  max-height: 292px;
+}
+
+.keyboard-legend-row {
+  display: none;
+  padding-top: 6px;
+}
+
+body.zones-visible .keyboard-legend-row {
+  display: flex;
+  justify-content: center;
+}
+
+.key-group.is-target .key-label-main,
+.key-group.is-target .key-label-sub {
+  fill: #ffffff !important;
+}
+
+/* 5. Minimal Warm Light Theme Overrides */
+body.theme-warm-light {
+  --bg-chassis: #f7f5f0;
+  --bg-chassis-elevated: #eeebe4;
+  --bg-panel: #ffffff;
+  --bg-card: #ffffff;
+  --bg-oled: #f2efe8;
+  --border-subtle: rgba(24, 24, 27, 0.09);
+  --border-strong: rgba(24, 24, 27, 0.16);
+  --text-main: #18181b;
+  --text-muted: #6b6862;
+  --text-dim: #928e86;
+  background: #f7f5f0;
+  color: #18181b;
+}
+
+body.theme-warm-light .top-header {
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid rgba(24, 24, 27, 0.09);
+  box-shadow: none;
+}
+
+body.theme-warm-light .stage-wrapper,
+body.theme-warm-light .keyboard-canvas-panel {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+body.theme-warm-light .min-nav-btn {
+  color: #71717a;
+}
+
+body.theme-warm-light .min-nav-btn:hover {
+  color: #18181b;
+  background: rgba(24, 24, 27, 0.05);
+}
+
+body.theme-warm-light .min-nav-btn.active {
+  background: rgba(24, 24, 27, 0.08);
+  color: #18181b;
+}
+
+body.theme-warm-light .min-util-btn,
+body.theme-warm-light .settings-menu-trigger {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  color: #71717a;
+}
+
+body.theme-warm-light .panel-status-test-btn {
+  background: transparent;
+  border-color: transparent;
+}
+
+body.theme-warm-light .min-util-btn:hover,
+body.theme-warm-light .settings-menu-trigger:hover {
+  background: rgba(24, 24, 27, 0.06);
+  color: #18181b;
+}
+
+body.theme-warm-light .inline-subfilter-chips .sub-filter-btn,
+body.theme-warm-light .sub-chip {
+  background: transparent;
+  border: none;
+  color: #71717a;
+}
+
+body.theme-warm-light .inline-subfilter-chips .sub-filter-btn.active,
+body.theme-warm-light .sub-chip.active {
+  background: rgba(234, 88, 12, 0.11);
+  color: #c2410c;
+}
+
+body.theme-warm-light .reflex-signal-box.state-idle {
+  background: #ffffff;
+  border-color: rgba(24, 24, 27, 0.09);
+}
+
+body.theme-warm-light .target-text-box {
+  background: transparent;
+  border: none;
+}
+
+body.theme-warm-light #typing-input {
+  background: transparent;
+  border: none;
+  border-bottom: 1.5px solid rgba(24, 24, 27, 0.22);
+}
+
+body.theme-warm-light #typing-input:focus {
+  border-bottom-color: #ea580c;
+}
+
+body.theme-warm-light .codelab-header {
+  background: transparent;
+  border: none;
+}
+
+body.theme-warm-light .codelab-lang-selector,
+body.theme-warm-light .codelab-quick-modes {
+  background: rgba(24, 24, 27, 0.04);
+  border-color: rgba(24, 24, 27, 0.09);
+}
+
+body.theme-warm-light .codelab-lang-btn {
+  color: #6b6862;
+}
+
+body.theme-warm-light .codelab-lang-btn.active {
+  background: #ffffff;
+  color: #18181b;
+  box-shadow: 0 1px 2px rgba(24, 24, 27, 0.08);
+}
+
+body.theme-warm-light .codelab-select,
+body.theme-warm-light .secondary-btn {
+  background: #ffffff;
+  border-color: rgba(24, 24, 27, 0.12);
+  color: #27272a;
+}
+
+body.theme-warm-light .codelab-editor-panel,
+body.theme-warm-light .codelab-unified-panel {
+  background: #ffffff;
+  border: 1px solid rgba(24, 24, 27, 0.09);
+  box-shadow: none;
+}
+
+body.theme-warm-light .codelab-side-panel {
+  background: transparent;
+  border: none;
+}
+
+body.theme-warm-light .editor-header,
+body.theme-warm-light .codelab-editor-footer,
+body.theme-warm-light .unified-panel-header,
+body.theme-warm-light .desc-tabs-bar,
+body.theme-warm-light .codelab-panel-statusbar {
+  background: #faf9f6;
+  border-color: rgba(24, 24, 27, 0.08);
+}
+
+body.theme-warm-light .editor-body {
+  background: #ffffff;
+}
+
+body.theme-warm-light .line-numbers {
+  background: #faf9f6;
+  border-right-color: rgba(24, 24, 27, 0.08);
+}
+
+body.theme-warm-light .desc-tab-btn {
+  background: transparent;
+  border-color: transparent;
+  color: #71717a;
+}
+
+body.theme-warm-light .desc-tab-btn.active {
+  background: transparent;
+  border-color: transparent;
+  border-bottom-color: #0d9488;
+  color: #18181b;
+}
+
+body.theme-warm-light .concept-chip {
+  background: #f4f2ec;
+  border-color: rgba(24, 24, 27, 0.08);
+  color: #57534e;
+}
+
+body.theme-warm-light .telemetry-sheet,
+body.theme-warm-light .settings-popover,
+body.theme-warm-light .studio-menu-modal,
+body.theme-warm-light .codelab-modal-content {
+  background: #ffffff;
+  border-color: rgba(24, 24, 27, 0.1);
+  box-shadow: 0 12px 32px rgba(24, 24, 27, 0.08);
+}
+
+@media (max-width: 1080px) {
+  .codelab-header-row {
+    flex-wrap: wrap;
+  }
+  .minimal-nav {
+    overflow-x: auto;
+  }
+}
+
+/* ==========================================================================
+   Practice Snippets Mode (160 Practical & Foundations One-Liners)
+   ========================================================================== */
+#menu-pane-typing .menu-mode-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.code-lang-pill.mode-literature,
+.code-lang-pill.mode-snippet {
+  align-self: center;
+}
+
+.code-lang-pill.mode-snippet {
+  background: rgba(20, 184, 166, 0.12);
+  border: 1px solid rgba(45, 212, 191, 0.35);
+  color: #5eead4;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: 999px;
+}
+
+body.theme-warm-light .code-lang-pill.mode-snippet {
+  background: #f0fdfa;
+  border-color: rgba(13, 148, 136, 0.28);
+  color: #0f766e;
+}
+
+#practice-stage.is-snippet-mode .target-text-box {
+  font-family: 'JetBrains Mono', 'Cascadia Code', Consolas, monospace;
+  font-size: 19.5px;
+  font-weight: 600;
+  line-height: 1.55;
+  letter-spacing: 0;
+  max-width: 960px;
+  word-break: break-word;
+}
+
+#practice-stage.is-snippet-mode .typing-input-wrap {
+  max-width: 780px;
+}
+
+#practice-stage.is-snippet-mode #typing-input {
+  font-family: 'JetBrains Mono', 'Cascadia Code', Consolas, monospace;
+  font-size: 16.5px;
+  font-weight: 600;
+  letter-spacing: 0;
 }

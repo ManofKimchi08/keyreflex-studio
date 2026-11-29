@@ -15,9 +15,10 @@ class KeyboardHandRenderer {
 
     // 기본 설정 상태
     this.lang = 'ko';
-    this.showFingerZoneColors = true;
-    this.handOpacity = 0.72;
+    this.showFingerZoneColors = false;
+    this.handOpacity = 0.65;
     this.heatmapMode = false;
+    this.theme = 'dark';
 
     // 키 레이아웃 상수 (viewBox: 0 0 980 445)
     this.UNIT = 58;
@@ -33,6 +34,8 @@ class KeyboardHandRenderer {
     this.keyElements = {};
     this.fingerStates = {};
     this.activeTargetCodes = new Set();
+    this._handsDirty = true;
+    this._wasHidden = false;
 
     this.initLayout();
     this.initHands();
@@ -47,65 +50,64 @@ class KeyboardHandRenderer {
 
     const defs = document.createElementNS(this.NS, 'defs');
     defs.innerHTML = `
-      <!-- Option B: 아노다이징 웜 차콜 알루미늄 섀시 그라데이션 -->
+      <!-- Minimal Monochrome: 매트 다크 보드 -->
       <linearGradient id="boardBgGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-        <stop offset="0%" stop-color="#292732" />
-        <stop offset="50%" stop-color="#1E1D25" />
-        <stop offset="100%" stop-color="#141319" />
+        <stop offset="0%" stop-color="#181a20" />
+        <stop offset="50%" stop-color="#15171c" />
+        <stop offset="100%" stop-color="#13151a" />
       </linearGradient>
 
-      <!-- 리세스 스위치 플레이트 (딥 매트 블랙) -->
+      <!-- 리세스 플레이트 -->
       <linearGradient id="plateRecessGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-        <stop offset="0%" stop-color="#0E0D12" />
-        <stop offset="100%" stop-color="#141319" />
+        <stop offset="0%" stop-color="#111318" />
+        <stop offset="100%" stop-color="#13161c" />
       </linearGradient>
 
-      <!-- 3D 이중사출 Alpha / Space 키캡 상단 표면 (웜 오프화이트 PBT) -->
+      <!-- 매트 모노크롬 Alpha / Space 키캡 -->
       <linearGradient id="keyCapAlphaGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-        <stop offset="0%" stop-color="#F0ECE3" />
-        <stop offset="100%" stop-color="#DCD6C8" />
+        <stop offset="0%" stop-color="#22252e" />
+        <stop offset="100%" stop-color="#1e2129" />
       </linearGradient>
 
-      <!-- 3D Alpha 키캡 하단 베벨 스커트 -->
+      <!-- Alpha 키캡 하단 스커트 -->
       <linearGradient id="keySkirtAlphaGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-        <stop offset="0%" stop-color="#B0A899" />
-        <stop offset="100%" stop-color="#877F72" />
+        <stop offset="0%" stop-color="#14161c" />
+        <stop offset="100%" stop-color="#111318" />
       </linearGradient>
 
-      <!-- 3D 이중사출 Modifier 키캡 상단 표면 (다크 슬레이트 차콜) -->
+      <!-- 모노크롬 Modifier 키캡 -->
       <linearGradient id="keyCapModGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-        <stop offset="0%" stop-color="#454252" />
-        <stop offset="100%" stop-color="#2E2C38" />
+        <stop offset="0%" stop-color="#1b1e26" />
+        <stop offset="100%" stop-color="#181b22" />
       </linearGradient>
 
-      <!-- 3D Modifier 키캡 하단 베벨 스커트 -->
       <linearGradient id="keySkirtModGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-        <stop offset="0%" stop-color="#24222D" />
-        <stop offset="100%" stop-color="#15141B" />
+        <stop offset="0%" stop-color="#121419" />
+        <stop offset="100%" stop-color="#0f1116" />
       </linearGradient>
 
-      <!-- 3D 포인트 Accent Enter 키캡 (시그니처 앰버 오렌지) -->
+      <!-- Enter 키도 유휴 시 모노크롬으로 통일 (스포트라이트 시에만 점등) -->
       <linearGradient id="keyCapAccentGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-        <stop offset="0%" stop-color="#FB923C" />
-        <stop offset="100%" stop-color="#EA580C" />
+        <stop offset="0%" stop-color="#1b1e26" />
+        <stop offset="100%" stop-color="#181b22" />
       </linearGradient>
 
       <linearGradient id="keySkirtAccentGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-        <stop offset="0%" stop-color="#B43D09" />
-        <stop offset="100%" stop-color="#7C2D12" />
+        <stop offset="0%" stop-color="#121419" />
+        <stop offset="100%" stop-color="#0f1116" />
       </linearGradient>
 
-      <!-- 정밀 캐노니컬 인간 손 필 (반투명 웜 알라바스터) -->
+      <!-- 반투명 뉴트럴 고스트 손 실루엣 -->
       <linearGradient id="refHandFill" x1="0%" y1="0%" x2="0%" y2="100%">
-        <stop offset="0%" stop-color="#FFFDF9" stop-opacity="0.95" />
-        <stop offset="55%" stop-color="#F7F3EA" stop-opacity="0.90" />
-        <stop offset="100%" stop-color="#EDE7DA" stop-opacity="0.84" />
+        <stop offset="0%" stop-color="#e2e8f0" stop-opacity="0.22" />
+        <stop offset="55%" stop-color="#cbd5e1" stop-opacity="0.18" />
+        <stop offset="100%" stop-color="#94a3b8" stop-opacity="0.14" />
       </linearGradient>
 
-      <!-- 활성(타겟) 손가락/키 앰버 오렌지 하이라이트 그라데이션 -->
+      <!-- 활성(타겟) 스포트라이트 앰버 그라데이션 -->
       <linearGradient id="handActiveGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-        <stop offset="0%" stop-color="#FB923C" stop-opacity="0.96" />
-        <stop offset="100%" stop-color="#EA580C" stop-opacity="0.92" />
+        <stop offset="0%" stop-color="#f97316" stop-opacity="0.96" />
+        <stop offset="100%" stop-color="#ea580c" stop-opacity="0.94" />
       </linearGradient>
 
       <!-- 발광 오라 필터 -->
@@ -116,24 +118,25 @@ class KeyboardHandRenderer {
 
       <!-- 소프트 드롭 섀도우 -->
       <filter id="handShadow" x="-15%" y="-15%" width="130%" height="130%">
-        <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#09080C" flood-opacity="0.5" />
+        <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#09080C" flood-opacity="0.28" />
       </filter>
     `;
     this.svg.appendChild(defs);
 
-    // 외곽 아노다이징 섀시 프레임
+    // 미니멀 프레임
     const frame = document.createElementNS(this.NS, 'rect');
     frame.setAttribute('x', '10');
     frame.setAttribute('y', '6');
     frame.setAttribute('width', '960');
     frame.setAttribute('height', '344');
-    frame.setAttribute('rx', '16');
+    frame.setAttribute('rx', '14');
     frame.setAttribute('fill', 'url(#boardBgGrad)');
-    frame.setAttribute('stroke', '#3C3847');
-    frame.setAttribute('stroke-width', '2');
+    frame.setAttribute('stroke', '#232730');
+    frame.setAttribute('stroke-width', '1');
     this.svg.appendChild(frame);
+    this.frameRect = frame;
 
-    // 내부 리세스 스위치 플레이트
+    // 내부 리세스 플레이트
     const plate = document.createElementNS(this.NS, 'rect');
     plate.setAttribute('x', '19');
     plate.setAttribute('y', '15');
@@ -141,20 +144,21 @@ class KeyboardHandRenderer {
     plate.setAttribute('height', '326');
     plate.setAttribute('rx', '10');
     plate.setAttribute('fill', 'url(#plateRecessGrad)');
-    plate.setAttribute('stroke', '#25232E');
-    plate.setAttribute('stroke-width', '1');
+    plate.setAttribute('stroke', 'transparent');
+    plate.setAttribute('stroke-width', '0');
     this.svg.appendChild(plate);
+    this.plateRect = plate;
 
-    // 코너 CNC 육각 나사 디테일
+    // 코너 장식 나사는 미니멀 테마에서 비노출
+    this.screwEls = [];
     [[16, 12], [964, 12], [16, 344], [964, 344]].forEach(([sx, sy]) => {
       const screw = document.createElementNS(this.NS, 'circle');
       screw.setAttribute('cx', String(sx));
       screw.setAttribute('cy', String(sy));
-      screw.setAttribute('r', '2.5');
-      screw.setAttribute('fill', '#22202A');
-      screw.setAttribute('stroke', '#4A4658');
-      screw.setAttribute('stroke-width', '0.9');
+      screw.setAttribute('r', '2');
+      screw.setAttribute('opacity', '0');
       this.svg.appendChild(screw);
+      this.screwEls.push(screw);
     });
 
     // 키보드 레이어
@@ -233,12 +237,13 @@ class KeyboardHandRenderer {
 
         if (key.code === 'KeyF' || key.code === 'KeyJ') {
           const bump = document.createElementNS(this.NS, 'rect');
-          bump.setAttribute('x', key.cx - 8);
+          bump.setAttribute('class', 'key-homing-bump');
+          bump.setAttribute('x', key.cx - 7);
           bump.setAttribute('y', curY + dishH - 6);
-          bump.setAttribute('width', 16);
-          bump.setAttribute('height', 2.5);
-          bump.setAttribute('rx', 1.25);
-          bump.setAttribute('fill', '#6F685D');
+          bump.setAttribute('width', 14);
+          bump.setAttribute('height', 2);
+          bump.setAttribute('rx', 1);
+          bump.setAttribute('fill', '#525866');
           bump.setAttribute('opacity', '0.85');
           g.appendChild(bump);
         }
@@ -248,18 +253,18 @@ class KeyboardHandRenderer {
         mainLabel.setAttribute('x', key.cx);
         mainLabel.setAttribute('y', curY + Math.round(dishH / 2) + (key.isModifier || key.code === 'Space' ? 6 : 7));
         mainLabel.setAttribute('text-anchor', 'middle');
-        mainLabel.setAttribute('fill', isAccent ? '#FFFFFF' : (isDarkMod ? '#ECE8DF' : '#1E1B24'));
-        mainLabel.setAttribute('font-size', key.isModifier ? '11.5px' : '15px');
-        mainLabel.setAttribute('font-weight', '800');
+        mainLabel.setAttribute('fill', (isDarkMod || isAccent) ? '#9aa2b1' : '#e2e6ef');
+        mainLabel.setAttribute('font-size', (key.isModifier || isAccent) ? '11px' : '14.5px');
+        mainLabel.setAttribute('font-weight', '600');
         g.appendChild(mainLabel);
 
         const subLabel = document.createElementNS(this.NS, 'text');
         subLabel.setAttribute('class', 'key-label-sub');
         subLabel.setAttribute('x', dishX + 6);
         subLabel.setAttribute('y', dishY + 12);
-        subLabel.setAttribute('fill', isAccent ? '#FFEDD5' : (isDarkMod ? '#9E99A8' : '#736C61'));
-        subLabel.setAttribute('font-size', '9.5px');
-        subLabel.setAttribute('font-weight', '700');
+        subLabel.setAttribute('fill', '#6b7280');
+        subLabel.setAttribute('font-size', '9px');
+        subLabel.setAttribute('font-weight', '500');
         g.appendChild(subLabel);
 
         const metricLabel = document.createElementNS(this.NS, 'text');
@@ -267,9 +272,9 @@ class KeyboardHandRenderer {
         metricLabel.setAttribute('x', key.cx);
         metricLabel.setAttribute('y', curY + dishH - 2);
         metricLabel.setAttribute('text-anchor', 'middle');
-        metricLabel.setAttribute('fill', isDarkMod || isAccent ? '#2DD4BF' : '#0F766E');
+        metricLabel.setAttribute('fill', '#2dd4bf');
         metricLabel.setAttribute('font-size', '9px');
-        metricLabel.setAttribute('font-weight', '800');
+        metricLabel.setAttribute('font-weight', '700');
         metricLabel.style.display = 'none';
         g.appendChild(metricLabel);
 
@@ -278,6 +283,7 @@ class KeyboardHandRenderer {
         this.keyElements[key.code] = {
           data: key,
           group: g,
+          skirt: skirt,
           cap: rect,
           zoneTint: zoneTint,
           mainLabel: mainLabel,
@@ -349,8 +355,9 @@ class KeyboardHandRenderer {
     this.leftHandPath = document.createElementNS(this.NS, 'path');
     this.leftHandPath.setAttribute('class', 'hand-silhouette left-hand');
     this.leftHandPath.setAttribute('fill', 'url(#refHandFill)');
-    this.leftHandPath.setAttribute('stroke', '#0f172a');
-    this.leftHandPath.setAttribute('stroke-width', '1.8');
+    this.leftHandPath.setAttribute('stroke', '#94a3b8');
+    this.leftHandPath.setAttribute('stroke-width', '1.2');
+    this.leftHandPath.setAttribute('stroke-opacity', '0.45');
     this.leftHandPath.setAttribute('stroke-linejoin', 'round');
     this.handsGroup.appendChild(this.leftHandPath);
 
@@ -358,8 +365,9 @@ class KeyboardHandRenderer {
     this.rightHandPath = document.createElementNS(this.NS, 'path');
     this.rightHandPath.setAttribute('class', 'hand-silhouette right-hand');
     this.rightHandPath.setAttribute('fill', 'url(#refHandFill)');
-    this.rightHandPath.setAttribute('stroke', '#0f172a');
-    this.rightHandPath.setAttribute('stroke-width', '1.8');
+    this.rightHandPath.setAttribute('stroke', '#94a3b8');
+    this.rightHandPath.setAttribute('stroke-width', '1.2');
+    this.rightHandPath.setAttribute('stroke-opacity', '0.45');
     this.rightHandPath.setAttribute('stroke-linejoin', 'round');
     this.handsGroup.appendChild(this.rightHandPath);
 
@@ -590,20 +598,55 @@ class KeyboardHandRenderer {
   }
 
   /**
-   * 애니메이션 렌더 루프 (60fps)
+   * 애니메이션 렌더 루프 (유휴/숨김 시 DOM 쓰기 스킵)
    */
   startAnimationLoop() {
     const loop = () => {
-      // 1. 손가락 좌표 물리 보간 (Eased IK)
+      const isHidden = (typeof document !== 'undefined') && (
+        document.hidden ||
+        (document.body && (
+          document.body.classList.contains('codelab-kbd-hidden') ||
+          document.body.classList.contains('general-kbd-hidden')
+        ))
+      );
+
+      if (isHidden) {
+        this._wasHidden = true;
+        requestAnimationFrame(loop);
+        return;
+      }
+      if (this._wasHidden) {
+        this._wasHidden = false;
+        this._handsDirty = true;
+      }
+
+      // 1. 손가락 좌표 물리 보간 (Eased IK) + 변위 감지
+      let hasMotion = false;
       Object.keys(this.fingerStates).forEach((fId) => {
         const f = this.fingerStates[fId];
-        f.curX += (f.targetX - f.curX) * 0.25;
-        f.curY += (f.targetY - f.curY) * 0.25;
+        const dx = f.targetX - f.curX;
+        const dy = f.targetY - f.curY;
+        if (Math.abs(dx) > 0.04 || Math.abs(dy) > 0.04) {
+          f.curX += dx * 0.25;
+          f.curY += dy * 0.25;
+          hasMotion = true;
+        } else if (dx !== 0 || dy !== 0) {
+          f.curX = f.targetX;
+          f.curY = f.targetY;
+          hasMotion = true;
+        }
 
         if (f.pressOffset > 0) {
           f.pressOffset = Math.max(0, f.pressOffset - 0.16);
+          hasMotion = true;
         }
       });
+
+      if (!hasMotion && !this._handsDirty) {
+        requestAnimationFrame(loop);
+        return;
+      }
+      this._handsDirty = false;
 
       // 2. 캐노니컬 양손 실루엣 갱신 (453.0 기준 완전 대칭)
       this.leftHandPath.setAttribute('d', this.computeHandD(false));
@@ -731,6 +774,7 @@ class KeyboardHandRenderer {
         f.targetX = targetPos.x;
         f.targetY = targetPos.y;
       }
+      this._handsDirty = true;
     }
   }
 
@@ -754,6 +798,7 @@ class KeyboardHandRenderer {
       f.targetX = f.homeX;
       f.targetY = f.homeY;
     });
+    this._handsDirty = true;
   }
 
   /**
@@ -772,6 +817,7 @@ class KeyboardHandRenderer {
 
     if (fState) {
       fState.pressOffset = 1.0;
+      this._handsDirty = true;
     }
 
     clearTimeout(keyEl._pressTimer);
@@ -868,10 +914,10 @@ class KeyboardHandRenderer {
   }
 
   /**
-   * 히트맵 모드 전환
+   * 히트맵 상태 명시적 설정
    */
-  renderHeatmap(keyStats) {
-    this.heatmapMode = !this.heatmapMode;
+  setHeatmap(enabled, keyStats = {}) {
+    this.heatmapMode = Boolean(enabled);
     Object.values(this.keyElements).forEach((keyEl) => {
       const { data, group, zoneTint, metricLabel } = keyEl;
       if (!this.heatmapMode) {
@@ -904,6 +950,110 @@ class KeyboardHandRenderer {
       }
     });
     return this.heatmapMode;
+  }
+
+  /**
+   * 히트맵 모드 토글 (하위 호환 래퍼)
+   */
+  renderHeatmap(keyStats = {}) {
+    return this.setHeatmap(!this.heatmapMode, keyStats);
+  }
+
+  /**
+   * SVG 키보드 및 2D 손 일러스트 테마 전환 ('dark' | 'light')
+   */
+  setTheme(theme) {
+    this.theme = theme === 'light' ? 'light' : 'dark';
+    this._handsDirty = true;
+    this.applyThemeToSvg();
+  }
+
+  applyThemeToSvg() {
+    if (!this.svg) return;
+    const isLight = this.theme === 'light';
+    const setGrad = (id, stops) => {
+      const g = this.svg.querySelector(`#${id}`);
+      if (!g) return;
+      const children = g.querySelectorAll('stop');
+      stops.forEach((st, idx) => {
+        if (!children[idx]) return;
+        children[idx].setAttribute('stop-color', st[0]);
+        if (st[1] !== undefined) children[idx].setAttribute('stop-opacity', String(st[1]));
+      });
+    };
+
+    if (isLight) {
+      setGrad('boardBgGrad', [['#efede8'], ['#ebe8e1'], ['#e6e2da']]);
+      setGrad('plateRecessGrad', [['#e5e1d8'], ['#eae6dd']]);
+      setGrad('keyCapAlphaGrad', [['#ffffff'], ['#faf9f6']]);
+      setGrad('keySkirtAlphaGrad', [['#dbd7ce'], ['#cfcac0']]);
+      setGrad('keyCapModGrad', [['#f2f0ea'], ['#ece9e1']]);
+      setGrad('keySkirtModGrad', [['#d5d0c6'], ['#c8c2b7']]);
+      setGrad('keyCapAccentGrad', [['#f2f0ea'], ['#ece9e1']]);
+      setGrad('keySkirtAccentGrad', [['#d5d0c6'], ['#c8c2b7']]);
+      setGrad('refHandFill', [['#334155', 0.16], ['#475569', 0.13], ['#64748b', 0.10]]);
+      if (this.frameRect) this.frameRect.setAttribute('stroke', '#dcd8cf');
+      if (this.plateRect) this.plateRect.setAttribute('stroke', 'transparent');
+      if (this.leftHandPath) {
+        this.leftHandPath.setAttribute('stroke', '#475569');
+        this.leftHandPath.setAttribute('stroke-width', '1.2');
+        this.leftHandPath.setAttribute('stroke-opacity', '0.38');
+      }
+      if (this.rightHandPath) {
+        this.rightHandPath.setAttribute('stroke', '#475569');
+        this.rightHandPath.setAttribute('stroke-width', '1.2');
+        this.rightHandPath.setAttribute('stroke-opacity', '0.38');
+      }
+    } else {
+      setGrad('boardBgGrad', [['#181a20'], ['#15171c'], ['#13151a']]);
+      setGrad('plateRecessGrad', [['#111318'], ['#13161c']]);
+      setGrad('keyCapAlphaGrad', [['#22252e'], ['#1e2129']]);
+      setGrad('keySkirtAlphaGrad', [['#14161c'], ['#111318']]);
+      setGrad('keyCapModGrad', [['#1b1e26'], ['#181b22']]);
+      setGrad('keySkirtModGrad', [['#121419'], ['#0f1116']]);
+      setGrad('keyCapAccentGrad', [['#1b1e26'], ['#181b22']]);
+      setGrad('keySkirtAccentGrad', [['#121419'], ['#0f1116']]);
+      setGrad('refHandFill', [['#e2e8f0', 0.22], ['#cbd5e1', 0.18], ['#94a3b8', 0.14]]);
+      if (this.frameRect) this.frameRect.setAttribute('stroke', '#232730');
+      if (this.plateRect) this.plateRect.setAttribute('stroke', 'transparent');
+      if (this.leftHandPath) {
+        this.leftHandPath.setAttribute('stroke', '#94a3b8');
+        this.leftHandPath.setAttribute('stroke-width', '1.2');
+        this.leftHandPath.setAttribute('stroke-opacity', '0.45');
+      }
+      if (this.rightHandPath) {
+        this.rightHandPath.setAttribute('stroke', '#94a3b8');
+        this.rightHandPath.setAttribute('stroke-width', '1.2');
+        this.rightHandPath.setAttribute('stroke-opacity', '0.45');
+      }
+    }
+
+    Object.values(this.keyElements).forEach((keyEl) => {
+      const { skirt, cap, mainLabel, subLabel, metricLabel, isDarkMod, isAccent, data } = keyEl;
+      const isModLike = isDarkMod || isAccent;
+      if (isLight) {
+        if (skirt) skirt.setAttribute('stroke', isModLike ? '#d2cdc2' : '#d8d3c9');
+        if (cap) {
+          cap.setAttribute('stroke', isModLike ? '#dedad0' : '#ebe7df');
+          cap.setAttribute('stroke-opacity', '0.9');
+        }
+        if (mainLabel) mainLabel.setAttribute('fill', isModLike ? '#78716c' : '#27272a');
+        if (subLabel) subLabel.setAttribute('fill', '#9ca3af');
+        if (metricLabel) metricLabel.setAttribute('fill', '#0d9488');
+      } else {
+        if (skirt) skirt.setAttribute('stroke', '#101218');
+        if (cap) {
+          cap.setAttribute('stroke', isModLike ? '#252934' : '#2d313d');
+          cap.setAttribute('stroke-opacity', '0.75');
+        }
+        if (mainLabel) mainLabel.setAttribute('fill', isModLike ? '#9aa2b1' : '#e2e6ef');
+        if (subLabel) subLabel.setAttribute('fill', '#6b7280');
+        if (metricLabel) metricLabel.setAttribute('fill', '#2dd4bf');
+      }
+      if (!this.heatmapMode && !this.activeTargetCodes.has(data.code)) {
+        this.applyIdleZoneAppearance(keyEl);
+      }
+    });
   }
 }
 
