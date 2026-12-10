@@ -55,6 +55,9 @@ class TypingReflexApp {
       isRunning: false,
       lastWrongIdx: null,
       _wrongTimer: null,
+      _autoExecTimer: null,
+      _auditAutoTimer: null,
+      _execSeq: 0,
       skeletonModel: null,
       activeBlankIdx: 0,
       showSkeletonHint: false,
@@ -161,8 +164,7 @@ class TypingReflexApp {
     this.updateFingerStatsUI();
     this.updateWeakSymbolsUI();
     if (this.renderer.heatmapMode) {
-      this.renderer.renderHeatmap(this.stats.keys);
-      this.renderer.renderHeatmap(this.stats.keys);
+      this.renderer.setHeatmap(true, this.stats.keys);
     }
     this.syncSettingsUI();
   }
@@ -216,10 +218,26 @@ class TypingReflexApp {
     this.elCodeLangPill = document.getElementById('code-lang-pill');
     this.elCodeLangText = document.getElementById('code-lang-text');
 
-    // 상단 Zen 헤더 · 통합 메뉴(B+C) · 빠른 설정 팝오버 엘리먼트
+    // 상단 Zen 헤더 · 코스 피커 · 인라인 스테이지 바 · 슬림 설정 팝오버 엘리먼트
     this.elStudioMenuBtn = document.getElementById('studio-menu-btn');
     this.elStudioBreadcrumbBtn = document.getElementById('studio-breadcrumb-btn');
+    this.elCoursePickerBar = document.getElementById('codelab-course-picker-bar');
+    this.elCoursePickerBtn = document.getElementById('codelab-course-picker-btn');
+    this.elCcpLang = document.getElementById('ccp-lang');
+    this.elCcpTitle = document.getElementById('ccp-title');
+    this.elCcpMeta = document.getElementById('ccp-meta');
+    this.elPrevCourseBtn = document.getElementById('codelab-prev-course-btn');
+    this.elNextCourseBtn = document.getElementById('codelab-next-course-btn');
     this.elCodeFingerBadge = document.getElementById('codelab-finger-badge');
+    this.elCodeInlineKpm = document.getElementById('codelab-inline-kpm');
+    this.elCodeInlineAcc = document.getElementById('codelab-inline-acc');
+
+    this.elStageTopBar = document.getElementById('stage-top-bar');
+    this.elInlineReflexSeg = document.getElementById('inline-reflex-seg');
+    this.elInlinePracticeSeg = document.getElementById('inline-practice-seg');
+    this.elInlineSubfilterWrap = document.getElementById('inline-subfilter-wrap');
+    this.elInlineSubfilterLabel = document.getElementById('inline-subfilter-label');
+    this.elInlineSubfilterBtns = document.getElementById('inline-subfilter-buttons');
 
     this.elSettingsMenuWrap = document.getElementById('studio-settings-menu-wrap');
     this.elSettingsBtn = document.getElementById('studio-settings-btn');
@@ -235,8 +253,12 @@ class TypingReflexApp {
     this.elPopTileHeatmapSub = document.getElementById('pop-tile-heatmap-sub');
     this.elPopTileLang = document.getElementById('pop-tile-lang');
     this.elPopTileLangSub = document.getElementById('pop-tile-lang-sub');
+    this.elPopLangKo = document.getElementById('pop-lang-ko');
+    this.elPopLangEn = document.getElementById('pop-lang-en');
     this.elPopOpacitySlider = document.getElementById('pop-hand-opacity-slider');
     this.elPopOpacityVal = document.getElementById('pop-hand-opacity-val');
+    this.elPopThemeDark = document.getElementById('pop-theme-dark');
+    this.elPopThemeLight = document.getElementById('pop-theme-light');
     this.elPopSoundBtns = document.querySelectorAll('.pop-sound-btn');
     this.elPopSubfilterSection = document.getElementById('pop-subfilter-section');
     this.elSubFilterLabel = document.getElementById('pop-subfilter-label');
@@ -277,6 +299,8 @@ class TypingReflexApp {
     this.elDockTileLangSub = document.getElementById('dock-tile-lang-sub');
     this.elDockOpacitySlider = document.getElementById('dock-hand-opacity-slider');
     this.elDockOpacityVal = document.getElementById('dock-hand-opacity-val');
+    this.elDockThemeDark = document.getElementById('dock-theme-dark');
+    this.elDockThemeLight = document.getElementById('dock-theme-light');
     this.elDockSoundBtns = document.querySelectorAll('.dock-sound-btn');
     this.elDockExplainBtn = document.getElementById('dock-explain-btn');
     this.elDockOpenFullSettingsBtn = document.getElementById('dock-open-full-settings-btn');
@@ -293,6 +317,8 @@ class TypingReflexApp {
     this.elHubToggleZones = document.getElementById('hub-toggle-zones');
     this.elHubToggleHeatmap = document.getElementById('hub-toggle-heatmap');
     this.elHubSoundCards = document.querySelectorAll('.hub-sound-card');
+    this.elHubThemeDark = document.getElementById('hub-theme-dark');
+    this.elHubThemeLight = document.getElementById('hub-theme-light');
     this.elHubWideOff = document.getElementById('hub-codelab-wide-off');
     this.elHubWideOn = document.getElementById('hub-codelab-wide-on');
     this.elHubOpenExplainBtn = document.getElementById('hub-open-explain-btn');
@@ -310,6 +336,23 @@ class TypingReflexApp {
     this.elCodeProgressPill = document.getElementById('codelab-progress-pill');
     this.elCodePyodideStatus = document.getElementById('codelab-pyodide-status');
     this.elCodeTypeModeBtns = document.querySelectorAll('.codelab-type-mode-btn');
+    this.elCodeQuickModeBtns = document.querySelectorAll('.codelab-qmode-btn');
+
+    // 슬라이드 오버 워크벤치 사이드바 (#wb-drawer)
+    this.elWbDrawerBackdrop = document.getElementById('wb-drawer-backdrop');
+    this.elWbDrawer = document.getElementById('wb-drawer');
+    this.elWbDrawerCloseBtn = document.getElementById('wb-drawer-close-btn');
+    this.elWbDrawerSearchBtn = document.getElementById('wb-drawer-search-btn');
+    this.elWbModeBtns = document.querySelectorAll('[data-wb-mode]');
+    this.elWbCodeLangBtns = document.querySelectorAll('[data-wb-codelang]');
+    this.elWbBadgeReflexBest = document.getElementById('wb-badge-reflex-best');
+    this.elWbBrowse140Btn = document.getElementById('wb-drawer-browse-140-btn');
+    this.elWbProgText = document.getElementById('wb-drawer-prog-text');
+    this.elWbProgFill = document.getElementById('wb-drawer-prog-fill');
+    this.elWbThemeDark = document.getElementById('drawer-theme-dark');
+    this.elWbThemeLight = document.getElementById('drawer-theme-light');
+    this.elWbTelemetryBtn = document.getElementById('wb-drawer-telemetry-btn');
+    this.elWbSettingsBtn = document.getElementById('wb-drawer-settings-btn');
     this.elCodeRunBtn = document.getElementById('codelab-run-btn');
     this.elCodeResetBtn = document.getElementById('codelab-reset-btn');
     this.elCodeNextBtn = document.getElementById('codelab-next-btn');
@@ -398,13 +441,66 @@ class TypingReflexApp {
     });
 
     // ------------------------------------------
-    // 통합 메뉴창 (안 B+C) & 빠른 설정 팝오버 바인딩
+    // 슬라이드 오버 워크벤치 사이드바 · 통합 메뉴창 · 빠른 설정 팝오버 바인딩
     // ------------------------------------------
     if (this.elStudioMenuBtn) {
       this.elStudioMenuBtn.addEventListener('click', (e) => {
         e.stopPropagation();
-        if (this.isStudioMenuOpen()) this.closeStudioMenu();
-        else this.openStudioMenu(null, { focusSearch: true });
+        this.toggleWorkbenchDrawer();
+      });
+    }
+
+    if (this.elWbDrawerCloseBtn) {
+      this.elWbDrawerCloseBtn.addEventListener('click', () => this.closeWorkbenchDrawer());
+    }
+    if (this.elWbDrawerBackdrop) {
+      this.elWbDrawerBackdrop.addEventListener('click', () => this.closeWorkbenchDrawer());
+    }
+    if (this.elWbDrawerSearchBtn) {
+      this.elWbDrawerSearchBtn.addEventListener('click', () => {
+        this.closeWorkbenchDrawer({ skipFocusRestore: true });
+        this.openStudioMenu(null, { focusSearch: true });
+      });
+    }
+    if (this.elWbBrowse140Btn) {
+      this.elWbBrowse140Btn.addEventListener('click', () => {
+        this.closeWorkbenchDrawer({ skipFocusRestore: true });
+        this.openStudioMenu('codelab', { focusSearch: false });
+      });
+    }
+    if (this.elWbTelemetryBtn) {
+      this.elWbTelemetryBtn.addEventListener('click', () => {
+        this.closeWorkbenchDrawer();
+        this.toggleTelemetryPanel();
+      });
+    }
+    if (this.elWbSettingsBtn) {
+      this.elWbSettingsBtn.addEventListener('click', () => {
+        this.closeWorkbenchDrawer({ skipFocusRestore: true });
+        this.openStudioMenu('settings_keyboard', { focusSearch: false });
+      });
+    }
+    if (this.elWbModeBtns) {
+      this.elWbModeBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const targetMode = btn.getAttribute('data-wb-mode');
+          if (!targetMode) return;
+          this.switchMode(targetMode);
+          this.closeWorkbenchDrawer();
+        });
+      });
+    }
+    if (this.elWbCodeLangBtns) {
+      this.elWbCodeLangBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const lang = btn.getAttribute('data-wb-codelang');
+          if (!lang) return;
+          if (this.currentMode !== 'practice_code') {
+            this.switchMode('practice_code');
+          }
+          this.setCodeLabLanguage(lang);
+          this.closeWorkbenchDrawer();
+        });
       });
     }
 
@@ -425,11 +521,17 @@ class TypingReflexApp {
       this.closeSettingsPopover();
     });
 
-    // 전역 단축키: Ctrl+K/M (통합 메뉴), Ctrl+, (설정 탭), Ctrl+I (상단 통계 패널), Esc (메뉴 -> 팝오버 순 닫기)
+    // 전역 단축키: Ctrl+B (워크벤치 사이드바), Ctrl+K/M (통합 메뉴), Ctrl+, (설정 탭), Ctrl+I (상단 통계 패널), Esc
     window.addEventListener('keydown', (e) => {
       const mod = e.ctrlKey || e.metaKey;
+      if (mod && !e.shiftKey && !e.altKey && (e.key.toLowerCase() === 'b' || e.code === 'KeyB')) {
+        e.preventDefault();
+        this.toggleWorkbenchDrawer();
+        return;
+      }
       if (mod && !e.shiftKey && !e.altKey && (e.key.toLowerCase() === 'k' || e.key.toLowerCase() === 'm')) {
         e.preventDefault();
+        if (this.isWorkbenchDrawerOpen()) this.closeWorkbenchDrawer();
         if (this.isStudioMenuOpen()) {
           this.closeStudioMenu();
         } else {
@@ -439,6 +541,7 @@ class TypingReflexApp {
       }
       if (mod && (e.key === ',' || e.code === 'Comma')) {
         e.preventDefault();
+        if (this.isWorkbenchDrawerOpen()) this.closeWorkbenchDrawer();
         if (this.isStudioMenuOpen() && this.elStudioMenuBody && this.elStudioMenuBody.classList.contains('is-settings-view')) {
           this.closeStudioMenu();
         } else {
@@ -451,6 +554,10 @@ class TypingReflexApp {
         this.toggleTelemetryPanel();
         return;
       }
+      if (e.key === 'Tab') {
+        this.trapModalFocus(e);
+        return;
+      }
       if (e.key === 'Escape') {
         if (this.isStudioMenuOpen()) {
           e.preventDefault();
@@ -460,6 +567,9 @@ class TypingReflexApp {
           } else {
             this.closeStudioMenu();
           }
+        } else if (this.isWorkbenchDrawerOpen()) {
+          e.preventDefault();
+          this.closeWorkbenchDrawer();
         } else if (this.isSettingsPopoverOpen()) {
           e.preventDefault();
           this.closeSettingsPopover();
@@ -529,13 +639,60 @@ class TypingReflexApp {
       });
     });
 
-    // 서브 옵션 칩 위임 (팝오버 + 메뉴 내부 순발력/타자 패널)
-    [this.elSubFilterButtons, this.elMenuReflexSubfilters, this.elMenuTypingSubfilters].forEach(container => {
+    // 화면 테마 (4곳 동기화: 사이드바 · 팝오버 · 메뉴 퀵 독 · 상세 설정)
+    [
+      this.elPopThemeDark, this.elPopThemeLight,
+      this.elDockThemeDark, this.elDockThemeLight,
+      this.elHubThemeDark, this.elHubThemeLight,
+      this.elWbThemeDark, this.elWbThemeLight
+    ].forEach(btn => {
+      if (!btn) return;
+      btn.addEventListener('click', () => {
+        const theme = btn.getAttribute('data-theme');
+        if (theme) this.setThemeSetting(theme);
+      });
+    });
+
+    // 상단 CodeLab 코스 피커 & 이전/다음 버튼
+    if (this.elCoursePickerBtn) {
+      this.elCoursePickerBtn.addEventListener('click', () => {
+        this.openStudioMenu('codelab', { focusSearch: false });
+      });
+    }
+    if (this.elPrevCourseBtn) {
+      this.elPrevCourseBtn.addEventListener('click', () => {
+        this.advanceCodeLabPrevLesson();
+      });
+    }
+    if (this.elNextCourseBtn) {
+      this.elNextCourseBtn.addEventListener('click', () => {
+        this.advanceCodeLabNextLesson();
+      });
+    }
+
+    // 서브 옵션 칩 위임 (인라인 바 + 팝오버 + 메뉴 내부 순발력/타자 패널)
+    [this.elSubFilterButtons, this.elMenuReflexSubfilters, this.elMenuTypingSubfilters, this.elInlineSubfilterBtns].forEach(container => {
       if (!container) return;
       container.addEventListener('click', (e) => {
-        const btn = e.target.closest('.sub-filter-btn');
+        const btn = e.target.closest('.sub-filter-btn, .csc-chip');
         if (!btn) return;
         this.setSubOption(btn.getAttribute('data-filter'));
+      });
+    });
+
+    // 슬림 설정 팝오버 한글/EN 세그먼트 버튼
+    [this.elPopLangKo, this.elPopLangEn].forEach(btn => {
+      if (!btn) return;
+      btn.addEventListener('click', () => {
+        const targetLang = btn.getAttribute('data-lang');
+        if (this.currentMode === 'practice_code' || this.currentMode === 'practice_snippets') {
+          this.userSettings.lang = targetLang;
+          this._nonCodeLang = targetLang;
+          this.saveUserSettings();
+          this.syncSettingsUI();
+        } else {
+          this.setLanguage(targetLang);
+        }
       });
     });
 
@@ -757,6 +914,15 @@ class TypingReflexApp {
         btn.addEventListener('click', () => {
           const mode = btn.getAttribute('data-typemode');
           this.setCodeLabTypeMode(mode);
+        });
+      });
+    }
+
+    if (this.elCodeQuickModeBtns) {
+      this.elCodeQuickModeBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const mode = btn.getAttribute('data-codetype');
+          if (mode) this.setCodeLabTypeMode(mode);
         });
       });
     }
@@ -1302,9 +1468,13 @@ class TypingReflexApp {
   // 모드 및 언어 전환
   // =========================================================================
 
+  isEnFixedMode(mode = this.currentMode) {
+    return mode === 'practice_code' || mode === 'practice_snippets';
+  }
+
   setLanguage(lang) {
     this.lang = lang;
-    if (this.currentMode !== 'practice_code') {
+    if (!this.isEnFixedMode()) {
       this._nonCodeLang = lang;
       this.userSettings.lang = lang;
       this.saveUserSettings();
@@ -1330,18 +1500,28 @@ class TypingReflexApp {
     this._nextLitItem = null;
     this._nextSnippetItem = null;
 
-    if (mode === 'practice_code' && prevMode !== 'practice_code') {
+    if (this.isEnFixedMode(mode) && !this.isEnFixedMode(prevMode)) {
       this._nonCodeLang = this.userSettings ? this.userSettings.lang : this.lang;
       if (this.lang !== 'en') {
         this.lang = 'en';
         this.renderer.setLanguage('en');
       }
-    } else if (mode !== 'practice_code' && prevMode === 'practice_code') {
+    } else if (!this.isEnFixedMode(mode) && this.isEnFixedMode(prevMode)) {
       const restored = (this.userSettings && this.userSettings.lang) || this._nonCodeLang || 'ko';
       if (this.lang !== restored) {
         this.lang = restored;
         this.renderer.setLanguage(restored);
       }
+    }
+
+    if (this.elStageTopBar) {
+      this.elStageTopBar.style.display = mode === 'practice_code' ? 'none' : 'block';
+    }
+    if (this.elInlineReflexSeg) {
+      this.elInlineReflexSeg.style.display = ['reflex_single', 'reflex_rush', 'hw_diagnostic'].includes(mode) ? 'inline-flex' : 'none';
+    }
+    if (this.elInlinePracticeSeg) {
+      this.elInlinePracticeSeg.style.display = ['practice_position', 'practice_words', 'practice_sentences', 'practice_snippets'].includes(mode) ? 'inline-flex' : 'none';
     }
 
     document.body.classList.toggle('is-codelab-active', mode === 'practice_code');
@@ -1364,14 +1544,14 @@ class TypingReflexApp {
     this.syncSettingsUI();
     this.restartCurrentMode();
     this.updateStudioBreadcrumb();
+    this.syncWorkbenchDrawerUI();
   }
 
   renderSubFilterButtons() {
-    if (!this.elSubFilterButtons && !this.elHubSubfilterSelect) return;
-
     if (this.currentMode === 'hw_diagnostic' || this.currentMode === 'practice_code') {
       if (this.elPopSubfilterSection) this.elPopSubfilterSection.style.display = 'none';
       if (this.elHubSubfilterRow) this.elHubSubfilterRow.style.display = 'none';
+      if (this.elInlineSubfilterWrap) this.elInlineSubfilterWrap.style.display = 'none';
       if (this.elMenuReflexSubfiltersWrap && this.currentMode === 'hw_diagnostic') {
         this.elMenuReflexSubfiltersWrap.style.display = 'none';
       }
@@ -1380,74 +1560,89 @@ class TypingReflexApp {
 
     if (this.elPopSubfilterSection) this.elPopSubfilterSection.style.display = 'flex';
     if (this.elHubSubfilterRow) this.elHubSubfilterRow.style.display = 'flex';
-    let label = '출제 범위';
+    if (this.elInlineSubfilterWrap) this.elInlineSubfilterWrap.style.display = 'inline-flex';
+    let label = '범위';
     let buttons = [];
 
     if (this.currentMode === 'reflex_single' || this.currentMode === 'reflex_rush' || this.currentMode === 'practice_position') {
-      label = '출제 범위';
+      label = '범위';
       buttons = [
         { filter: 'all', text: '전체 자판' },
-        { filter: 'home', text: '기본 자리 (홈 로우)' },
-        { filter: 'top', text: '윗자리 (상단열)' },
-        { filter: 'bottom', text: '아랫자리 (하단열)' },
-        { filter: 'weak', text: '소지·약지 집중 훈련' }
+        { filter: 'home', text: '홈로우' },
+        { filter: 'top', text: '윗자리' },
+        { filter: 'bottom', text: '아랫자리' },
+        { filter: 'weak', text: '소지·약지' }
       ];
       if (!['all', 'home', 'top', 'bottom', 'weak'].includes(this.subOption)) {
         this.subOption = 'all';
       }
     } else if (this.currentMode === 'practice_words') {
-      label = this.lang === 'ko' ? '단어 테마' : 'Word Theme';
+      label = '범위';
       buttons = [
-        { filter: 'dev', text: this.lang === 'ko' ? '개발자 필수 영단어' : 'Developer Words' },
-        { filter: 'all', text: this.lang === 'ko' ? '전체 혼합' : 'All Mixed' },
-        { filter: 'general', text: this.lang === 'ko' ? '일상 빈출 영단어' : 'General Words' }
+        { filter: 'dev', text: this.lang === 'ko' ? '개발자 용어' : '개발자 영단어' },
+        { filter: 'all', text: '전체 혼합' },
+        { filter: 'general', text: '일상 단어' }
       ];
       if (!['dev', 'all', 'general'].includes(this.subOption)) {
         this.subOption = 'dev';
       }
     } else if (this.currentMode === 'practice_sentences') {
-      label = this.lang === 'ko' ? '한국 문학 장르' : 'Literature Genre';
+      label = '장르';
       buttons = this.lang === 'ko' ? [
-        { filter: 'all', text: '전체 명작 구절' },
-        { filter: 'novel', text: '소설 / 단편 (이효석·이상·황순원)' },
-        { filter: 'poem', text: '서정시 (윤동주·김소월·백석)' },
-        { filter: 'essay', text: '명수필 / 고전 (피천득·법정)' }
+        { filter: 'all', text: '전체 명작' },
+        { filter: 'novel', text: '소설·단편' },
+        { filter: 'poem', text: '서정시' },
+        { filter: 'essay', text: '수필·고전' }
       ] : [
-        { filter: 'all', text: 'All Literature' },
-        { filter: 'novel', text: 'Classic Novels (Gatsby, 1984)' },
-        { filter: 'poem', text: 'Poetry (Frost, Dickinson)' },
-        { filter: 'essay', text: 'Drama & Essays (Shakespeare)' }
+        { filter: 'all', text: 'All' },
+        { filter: 'novel', text: 'Novels' },
+        { filter: 'poem', text: 'Poetry' },
+        { filter: 'essay', text: 'Essays' }
       ];
       if (!['all', 'novel', 'poem', 'essay'].includes(this.subOption)) {
+        this.subOption = 'all';
+      }
+    } else if (this.currentMode === 'practice_snippets') {
+      label = '스니펫';
+      buttons = [
+        { filter: 'all', text: '전체 160선' },
+        { filter: 'cli', text: 'Git·Docker·CLI' },
+        { filter: 'web_ts', text: 'TS·React·JS' },
+        { filter: 'py_ai', text: 'Python·AI' },
+        { filter: 'sys_sql', text: 'SQL·Rust·Go' }
+      ];
+      if (!['all', 'cli', 'web_ts', 'py_ai', 'sys_sql'].includes(this.subOption)) {
         this.subOption = 'all';
       }
     }
 
     if (this.elSubFilterLabel) this.elSubFilterLabel.textContent = label;
     if (this.elHubSubfilterTitle) this.elHubSubfilterTitle.textContent = label;
+    if (this.elInlineSubfilterLabel) this.elInlineSubfilterLabel.textContent = label;
 
-    const fillChips = (container) => {
+    const fillChips = (container, cls = 'sub-filter-btn') => {
       if (!container) return;
       container.innerHTML = '';
       buttons.forEach(b => {
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'sub-filter-btn' + (b.filter === this.subOption ? ' active' : '');
+        btn.className = cls + (b.filter === this.subOption ? ' active' : '');
         btn.setAttribute('data-filter', b.filter);
         btn.textContent = b.text;
         container.appendChild(btn);
       });
     };
 
-    fillChips(this.elSubFilterButtons);
+    fillChips(this.elSubFilterButtons, 'sub-filter-btn');
+    fillChips(this.elInlineSubfilterBtns, 'csc-chip sub-filter-btn');
 
     if (this.currentMode === 'reflex_single' || this.currentMode === 'reflex_rush') {
       if (this.elMenuReflexSubfiltersWrap) this.elMenuReflexSubfiltersWrap.style.display = 'flex';
-      fillChips(this.elMenuReflexSubfilters);
-    } else if (['practice_position', 'practice_words', 'practice_sentences'].includes(this.currentMode)) {
+      fillChips(this.elMenuReflexSubfilters, 'sub-filter-btn');
+    } else if (['practice_position', 'practice_words', 'practice_sentences', 'practice_snippets'].includes(this.currentMode)) {
       if (this.elMenuTypingSubfiltersWrap) this.elMenuTypingSubfiltersWrap.style.display = 'flex';
       if (this.elMenuTypingSubfilterLabel) this.elMenuTypingSubfilterLabel.textContent = label;
-      fillChips(this.elMenuTypingSubfilters);
+      fillChips(this.elMenuTypingSubfilters, 'sub-filter-btn');
     }
 
     if (this.elHubSubfilterSelect) {
@@ -1513,6 +1708,14 @@ class TypingReflexApp {
     if (this.rushInterval) {
       clearInterval(this.rushInterval);
       this.rushInterval = null;
+    }
+    if (this.codeLab) {
+      clearTimeout(this.codeLab._wrongTimer);
+      clearTimeout(this.codeLab._autoExecTimer);
+      clearTimeout(this.codeLab._auditAutoTimer);
+      this.codeLab._wrongTimer = null;
+      this.codeLab._autoExecTimer = null;
+      this.codeLab._auditAutoTimer = null;
     }
   }
 
@@ -1781,7 +1984,39 @@ class TypingReflexApp {
       this.nextTargetText = pickWords();
 
       if (this.elCodeLangPill) this.elCodeLangPill.style.display = 'none';
-      if (this.elPracticeStage) this.elPracticeStage.classList.remove('is-code-mode');
+      if (this.elPracticeStage) this.elPracticeStage.classList.remove('is-code-mode', 'is-snippet-mode');
+    } else if (this.currentMode === 'practice_snippets') {
+      const snipList = (window.PRACTICE_DATASETS.en && window.PRACTICE_DATASETS.en.code_snippets) || [];
+      let pool = snipList;
+      if (this.subOption && this.subOption !== 'all') {
+        pool = snipList.filter(item => item.category === this.subOption);
+      }
+      if (pool.length === 0) pool = snipList;
+
+      const pickSnip = () => pool[Math.floor(Math.random() * pool.length)];
+      let curItem = this._nextSnippetItem;
+      if (!curItem || !pool.includes(curItem)) {
+        curItem = pickSnip();
+      }
+      this._nextSnippetItem = pickSnip();
+      while (pool.length > 1 && this._nextSnippetItem === curItem) {
+        this._nextSnippetItem = pickSnip();
+      }
+
+      this.targetText = curItem.text;
+      this.nextTargetText = this._nextSnippetItem.text;
+
+      if (this.elCodeLangPill && this.elCodeLangText) {
+        this.elCodeLangPill.className = 'code-lang-pill mode-snippet';
+        const iconEl = this.elCodeLangPill.querySelector('.code-icon');
+        if (iconEl) iconEl.textContent = '>_';
+        this.elCodeLangText.textContent = curItem.lang;
+        this.elCodeLangPill.style.display = 'inline-flex';
+      }
+      if (this.elPracticeStage) {
+        this.elPracticeStage.classList.remove('is-code-mode');
+        this.elPracticeStage.classList.add('is-snippet-mode');
+      }
     } else {
       // 짧은 글 연습 (한/영 문학 명구절)
       const litList = dataset.literature || [];
@@ -1817,7 +2052,7 @@ class TypingReflexApp {
         this.elCodeLangText.textContent = `${curItem.author} · 《${curItem.title}》`;
         this.elCodeLangPill.style.display = 'inline-flex';
       }
-      if (this.elPracticeStage) this.elPracticeStage.classList.remove('is-code-mode');
+      if (this.elPracticeStage) this.elPracticeStage.classList.remove('is-code-mode', 'is-snippet-mode');
     }
 
     this.typingInput.value = '';
@@ -1850,7 +2085,7 @@ class TypingReflexApp {
   }
 
   updateNextStrokeGuide() {
-    if (this.currentMode !== 'practice_words' && this.currentMode !== 'practice_sentences') return;
+    if (!['practice_words', 'practice_sentences', 'practice_snippets'].includes(this.currentMode)) return;
 
     const typed = this.typingInput.value;
     this.renderPromptCharacters(typed);
@@ -1928,7 +2163,7 @@ class TypingReflexApp {
         const cpm = Math.round(totalTypedStrokes / elapsedMin);
         const acc = Math.round((correctChars / typed.length) * 100);
 
-        if (this.lang === 'en' || this.currentMode === 'practice_code') {
+        if (this.lang === 'en' || this.isEnFixedMode()) {
           const wpm = Math.round(cpm / 5);
           this.elMetricSpeed.textContent = `${wpm} WPM`;
           this.elMetricSpeedUnit.textContent = `속도 (${cpm} CPM)`;
@@ -2085,8 +2320,8 @@ class TypingReflexApp {
       return;
     }
 
-    // 5) 낱말 / 문장 연습 모드에서의 키 입력 시각 피드백 및 반응속도 측정
-    if (this.currentMode === 'practice_words' || this.currentMode === 'practice_sentences') {
+    // 5) 낱말 / 문장 / 한 줄 스니펫 연습 모드에서의 키 입력 시각 피드백 및 반응속도 측정
+    if (['practice_words', 'practice_sentences', 'practice_snippets'].includes(this.currentMode)) {
       if (document.activeElement !== this.typingInput && !window.KEY_MAP[code]?.isModifier) {
         this.typingInput.focus();
       }
@@ -2218,26 +2453,26 @@ class TypingReflexApp {
     this.elMetricSpeed.textContent = speedVal;
     if (speedUnit) {
       this.elMetricSpeedUnit.textContent = speedUnit;
-    } else if (this.lang === 'en' || this.currentMode === 'practice_code') {
+    } else if (this.lang === 'en' || this.isEnFixedMode()) {
       this.elMetricSpeedUnit.textContent = '속도 (WPM / CPM)';
     } else {
       this.elMetricSpeedUnit.textContent = '타/초 (KPS)';
     }
     this.elMetricAccuracy.textContent = `${accuracyVal}%`;
     this.elMetricCombo.textContent = `${this.combo}`;
+    if (this.elWbBadgeReflexBest) {
+      this.elWbBadgeReflexBest.textContent = this.stats.bestReactionMs ? `${this.stats.bestReactionMs}ms` : '-- ms';
+    }
   }
 
   updateFingerBadge(fingerId, keyLabel = '', needShift = false) {
     let html = '';
     if (!fingerId || !window.FINGER_INFO[fingerId]) {
-      html = `<span class="badge-dot" style="background:#f97316"></span>양손 손가락을 홈 자리(ㅁㄴㅇㄹ / ㅓㅏㅣ)에 올려두세요`;
+      html = `<span class="ckp-dot"></span>양손을 홈 자리에 올려두세요`;
     } else {
       const fInfo = window.FINGER_INFO[fingerId];
-      const shiftText = needShift ? ' + 반대손 Shift' : '';
-      html = `
-        <span class="badge-dot" style="background:${fInfo.color}"></span>
-        담당 손가락: <strong>${fInfo.name}</strong>${shiftText} → <span class="badge-key-highlight">${keyLabel}</span>
-      `;
+      const shiftText = needShift ? ' + Shift' : '';
+      html = `<span class="ckp-dot" style="background:${fInfo.color}"></span>다음 입력 키 <strong>${this.escapeHtml(keyLabel)}</strong> · ${this.escapeHtml(fInfo.name)}${shiftText}`;
     }
     if (this.elFingerGuideBadge) this.elFingerGuideBadge.innerHTML = html;
     if (this.elCodeFingerBadge) this.elCodeFingerBadge.innerHTML = html;
@@ -2602,7 +2837,8 @@ class TypingReflexApp {
   getDefaultUserSettings() {
     return {
       lang: 'ko',
-      showZoneColors: true,
+      theme: 'dark',
+      showZoneColors: false,
       handOpacity: 0.72,
       soundProfile: 'thock',
       heatmapEnabled: false,
@@ -2633,6 +2869,7 @@ class TypingReflexApp {
         : null;
       return {
         lang: parsed.lang === 'en' ? 'en' : 'ko',
+        theme: parsed.theme === 'light' ? 'light' : 'dark',
         showZoneColors: parsed.showZoneColors !== undefined ? Boolean(parsed.showZoneColors) : defaults.showZoneColors,
         handOpacity: Number.isFinite(opacity) ? Math.round(Math.min(0.95, Math.max(0.15, opacity)) * 100) / 100 : defaults.handOpacity,
         soundProfile: validSounds.includes(parsed.soundProfile) ? parsed.soundProfile : defaults.soundProfile,
@@ -2667,6 +2904,7 @@ class TypingReflexApp {
       this.lang = s.lang;
       if (this.renderer) this.renderer.setLanguage(s.lang);
     }
+    document.body.classList.toggle('zones-off', !Boolean(s.showZoneColors));
     if (this.renderer) {
       this.renderer.setShowZoneColors(Boolean(s.showZoneColors));
       this.renderer.setHandOpacity(Number(s.handOpacity));
@@ -2678,8 +2916,30 @@ class TypingReflexApp {
     if (this.currentMode === 'practice_code') {
       this.setCodeLabWideMode(this.codeLab.keyboardHidden, { skipFocus: true, skipSave: true });
     }
+    this.setThemeSetting(s.theme || 'dark', { skipSave: true, skipSync: true });
     this.setTelemetryOpen(Boolean(s.telemetryOpen), { skipSave: true });
     this.applyTelemetrySize();
+  }
+
+  setThemeSetting(theme, { skipSave = false, skipSync = false } = {}) {
+    const valid = theme === 'light' ? 'light' : 'dark';
+    if (this.userSettings) {
+      this.userSettings.theme = valid;
+    }
+    document.body.classList.toggle('theme-warm-light', valid === 'light');
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute('content', valid === 'light' ? '#F5F2EB' : '#0b0d13');
+    }
+    if (this.renderer && typeof this.renderer.setTheme === 'function') {
+      this.renderer.setTheme(valid);
+    }
+    if (!skipSave) {
+      this.saveUserSettings();
+    }
+    if (!skipSync) {
+      this.syncSettingsUI();
+    }
   }
 
   isTelemetryOpen() {
@@ -2872,6 +3132,7 @@ class TypingReflexApp {
 
   setZoneColorsSetting(enabled, { skipSave = false } = {}) {
     this.userSettings.showZoneColors = Boolean(enabled);
+    document.body.classList.toggle('zones-off', !this.userSettings.showZoneColors);
     if (this.renderer) this.renderer.setShowZoneColors(this.userSettings.showZoneColors);
     if (!skipSave) this.saveUserSettings();
     this.syncSettingsUI();
@@ -2888,8 +3149,8 @@ class TypingReflexApp {
   setHeatmapEnabled(enabled, { skipSave = false, skipSync = false } = {}) {
     const target = Boolean(enabled);
     this.userSettings.heatmapEnabled = target;
-    if (this.renderer && Boolean(this.renderer.heatmapMode) !== target) {
-      this.renderer.renderHeatmap(this.stats.keys);
+    if (this.renderer) {
+      this.renderer.setHeatmap(target, this.stats.keys);
     }
     if (!skipSave) this.saveUserSettings();
     if (!skipSync) this.syncSettingsUI();
@@ -2905,7 +3166,7 @@ class TypingReflexApp {
   setSubOption(filterVal, { restart = true } = {}) {
     if (!filterVal) return;
     this.subOption = filterVal;
-    [this.elSubFilterButtons, this.elMenuReflexSubfilters, this.elMenuTypingSubfilters].forEach(container => {
+    [this.elSubFilterButtons, this.elMenuReflexSubfilters, this.elMenuTypingSubfilters, this.elInlineSubfilterBtns].forEach(container => {
       if (!container) return;
       container.querySelectorAll('.sub-filter-btn').forEach(b => {
         b.classList.toggle('active', b.getAttribute('data-filter') === filterVal);
@@ -2981,7 +3242,7 @@ class TypingReflexApp {
 
   getDefaultMenuTabForMode() {
     if (this.currentMode === 'practice_code') return 'codelab';
-    if (['practice_position', 'practice_words', 'practice_sentences'].includes(this.currentMode)) return 'typing';
+    if (['practice_position', 'practice_words', 'practice_sentences', 'practice_snippets'].includes(this.currentMode)) return 'typing';
     return 'reflex';
   }
 
@@ -2993,9 +3254,129 @@ class TypingReflexApp {
     );
   }
 
+  isWorkbenchDrawerOpen() {
+    return Boolean(this.elWbDrawer && this.elWbDrawer.classList.contains('is-open'));
+  }
+
+  openWorkbenchDrawer({ skipFocus = false } = {}) {
+    if (!this.elWbDrawer) return;
+    this.closeSettingsPopover();
+    this.syncWorkbenchDrawerUI();
+    this.syncSettingsUI();
+    this.elWbDrawer.classList.add('is-open');
+    this.elWbDrawer.setAttribute('aria-hidden', 'false');
+    if (this.elWbDrawerBackdrop) {
+      this.elWbDrawerBackdrop.classList.add('is-open');
+      this.elWbDrawerBackdrop.setAttribute('aria-hidden', 'false');
+    }
+    if (this.elStudioMenuBtn) {
+      this.elStudioMenuBtn.classList.add('active');
+      this.elStudioMenuBtn.setAttribute('aria-expanded', 'true');
+    }
+    if (!skipFocus) {
+      const targetEl = this.elWbDrawerSearchBtn || this.elWbDrawerCloseBtn;
+      if (targetEl) setTimeout(() => targetEl.focus(), 30);
+    }
+  }
+
+  closeWorkbenchDrawer({ skipFocusRestore = false } = {}) {
+    if (!this.elWbDrawer) return;
+    const wasOpen = this.isWorkbenchDrawerOpen();
+    this.elWbDrawer.classList.remove('is-open');
+    this.elWbDrawer.setAttribute('aria-hidden', 'true');
+    if (this.elWbDrawerBackdrop) {
+      this.elWbDrawerBackdrop.classList.remove('is-open');
+      this.elWbDrawerBackdrop.setAttribute('aria-hidden', 'true');
+    }
+    if (this.elStudioMenuBtn) {
+      this.elStudioMenuBtn.classList.remove('active');
+      this.elStudioMenuBtn.setAttribute('aria-expanded', 'false');
+    }
+    if (wasOpen && !skipFocusRestore && !this.isAnyModalBlockingTyping()) {
+      if (this.currentMode === 'practice_code') {
+        if (this.isEditableCodeMode() && this.elCodeSandboxTextarea) {
+          setTimeout(() => this.elCodeSandboxTextarea.focus(), 60);
+        } else if (this.elCodeHiddenInput) {
+          setTimeout(() => this.elCodeHiddenInput.focus(), 60);
+        }
+      } else if (['practice_words', 'practice_sentences', 'practice_snippets'].includes(this.currentMode) && this.typingInput) {
+        setTimeout(() => this.typingInput.focus(), 60);
+      }
+    }
+  }
+
+  trapModalFocus(e) {
+    let container = null;
+    if (this.isStudioMenuOpen()) container = this.elStudioMenuOverlay;
+    else if (this.isCodeLabModalOpen()) container = this.elCodeModalOverlay;
+    else if (this.isWorkbenchDrawerOpen()) container = this.elWbDrawer;
+    if (!container) return;
+
+    const candidates = Array.from(container.querySelectorAll(
+      'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+    )).filter(el => el.offsetParent !== null || getComputedStyle(el).position === 'fixed');
+
+    if (candidates.length === 0) return;
+    const first = candidates[0];
+    const last = candidates[candidates.length - 1];
+    const active = document.activeElement;
+
+    if (e.shiftKey) {
+      if (!container.contains(active) || active === first) {
+        e.preventDefault();
+        last.focus();
+      }
+    } else if (!container.contains(active) || active === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  }
+
+  toggleWorkbenchDrawer() {
+    if (this.isWorkbenchDrawerOpen()) this.closeWorkbenchDrawer();
+    else this.openWorkbenchDrawer();
+  }
+
+  syncWorkbenchDrawerUI() {
+    const isCode = this.currentMode === 'practice_code';
+    if (this.elWbModeBtns) {
+      this.elWbModeBtns.forEach(btn => {
+        const mode = btn.getAttribute('data-wb-mode');
+        btn.classList.toggle('active', !isCode && mode === this.currentMode);
+      });
+    }
+    if (this.elWbCodeLangBtns) {
+      this.elWbCodeLangBtns.forEach(btn => {
+        const lang = btn.getAttribute('data-wb-codelang');
+        btn.classList.toggle('active', isCode && lang === this.codeLab.lang);
+      });
+    }
+    if (this.elWbBadgeReflexBest) {
+      this.elWbBadgeReflexBest.textContent = (this.stats && this.stats.bestReactionMs) ? `${this.stats.bestReactionMs}ms` : '-- ms';
+    }
+    if (window.CODE_CURRICULUM && (this.elWbProgText || this.elWbProgFill)) {
+      let total = 0;
+      let solved = 0;
+      const solvedSet = this.codeLab.solvedLessons || new Set();
+      Object.values(window.CODE_CURRICULUM).forEach(list => {
+        if (!Array.isArray(list)) return;
+        list.forEach(lesson => {
+          total++;
+          if (solvedSet.has(lesson.id)) solved++;
+        });
+      });
+      if (this.elWbProgText) this.elWbProgText.textContent = `${solved} / ${total}`;
+      if (this.elWbProgFill) {
+        const pct = total > 0 ? Math.round((solved / total) * 100) : 0;
+        this.elWbProgFill.style.width = `${pct}%`;
+      }
+    }
+  }
+
   openStudioMenu(tabName = null, { focusSearch = false } = {}) {
     if (!this.elStudioMenuOverlay) return;
     this.closeSettingsPopover();
+    this.closeWorkbenchDrawer({ skipFocusRestore: true });
     const targetTab = tabName || this.getDefaultMenuTabForMode();
     if (this.elMenuSearchInput) {
       this.elMenuSearchInput.value = '';
@@ -3006,7 +3387,6 @@ class TypingReflexApp {
     this.renderMenuCodeLabCourseGrid();
     this.syncSettingsUI();
     this.elStudioMenuOverlay.style.display = 'flex';
-    if (this.elStudioMenuBtn) this.elStudioMenuBtn.classList.add('active');
     if (focusSearch && this.elMenuSearchInput) {
       setTimeout(() => this.elMenuSearchInput.focus(), 40);
     }
@@ -3016,7 +3396,6 @@ class TypingReflexApp {
     if (this.elStudioMenuOverlay) {
       this.elStudioMenuOverlay.style.display = 'none';
     }
-    if (this.elStudioMenuBtn) this.elStudioMenuBtn.classList.remove('active');
     if (this.elMenuSearchInput) {
       this.elMenuSearchInput.value = '';
       this.renderMenuSearchResults('');
@@ -3080,11 +3459,17 @@ class TypingReflexApp {
   }
 
   isAnyModalBlockingTyping() {
-    return this.isCodeLabModalOpen() || this.isStudioMenuOpen();
+    return this.isCodeLabModalOpen() || this.isStudioMenuOpen() || this.isWorkbenchDrawerOpen();
   }
 
   updateStudioBreadcrumb() {
     if (!this.elStudioBreadcrumbBtn) return;
+    const isCode = this.currentMode === 'practice_code';
+    this.elStudioBreadcrumbBtn.style.display = isCode ? 'none' : '';
+    if (this.elCoursePickerBar) {
+      this.elCoursePickerBar.style.display = isCode ? 'inline-flex' : 'none';
+    }
+
     const modeNames = {
       reflex_single: '순발력 (5회)',
       reflex_rush: '30초 리플렉스',
@@ -3092,19 +3477,27 @@ class TypingReflexApp {
       practice_position: '자리 연습',
       practice_words: '낱말 연습',
       practice_sentences: '짧은 글 연습',
+      practice_snippets: '한 줄 코드·CLI',
       practice_code: '코드 연습'
     };
 
-    if (this.currentMode === 'practice_code') {
+    if (isCode) {
       const lesson = this.codeLab.currentLesson || ((window.CODE_CURRICULUM && window.CODE_CURRICULUM[this.codeLab.lang]) || [])[this.codeLab.lessonIndex];
-      const langMap = { javascript: 'JS', python: 'Python', c: 'C', spec: '스펙·설계' };
-      const typeMap = { flow: 'Flow', skeleton: 'Skeleton', sandbox: 'Sandbox', audit: 'AI 리뷰' };
+      const langMap = { javascript: 'JS', python: 'Python', c: 'C99', spec: '스펙·설계' };
+      const typeMap = { flow: 'Flow', skeleton: '빈칸', sandbox: '자유 편집', audit: 'AI 리뷰' };
       const langLabel = langMap[this.codeLab.lang] || this.codeLab.lang;
       const typeLabel = typeMap[this.codeLab.typeMode] || 'Flow';
+      const filtered = this.getFilteredCodeLabLessons(this.codeLab.lang, this.codeLab.difficulty, this.codeLab.track);
+      const posIdx = filtered.findIndex(item => item.originalIndex === this.codeLab.lessonIndex);
+      const posNum = posIdx >= 0 ? posIdx + 1 : (this.codeLab.lessonIndex + 1);
+      const totalNum = filtered.length > 0 ? filtered.length : (((window.CODE_CURRICULUM && window.CODE_CURRICULUM[this.codeLab.lang]) || []).length || 1);
       if (lesson) {
         const tMeta = this.getTrackMeta(this.getLessonTrack(lesson));
         const dMeta = this.getDifficultyMeta(this.getLessonDifficulty(lesson));
         this.elStudioBreadcrumbBtn.textContent = `코드 연습 › ${langLabel} · ${tMeta.shortLabel} · ${dMeta.label} · ${lesson.title} · ${typeLabel}`;
+        if (this.elCcpLang) this.elCcpLang.textContent = langLabel;
+        if (this.elCcpTitle) this.elCcpTitle.textContent = lesson.title;
+        if (this.elCcpMeta) this.elCcpMeta.textContent = `${dMeta.label} · ${posNum} / ${totalNum}`;
       } else {
         this.elStudioBreadcrumbBtn.textContent = `코드 연습 › ${langLabel} · ${typeLabel}`;
       }
@@ -3117,7 +3510,11 @@ class TypingReflexApp {
     }
 
     const subLabelMap = {
-      all: this.currentMode === 'practice_sentences' ? (this.lang === 'ko' ? '전체 명작 구절' : 'All Literature') : (this.currentMode === 'practice_words' ? '전체 혼합' : '전체 자판'),
+      all: this.currentMode === 'practice_snippets'
+        ? '전체 160선'
+        : (this.currentMode === 'practice_sentences'
+          ? (this.lang === 'ko' ? '전체 명작 구절' : 'All Literature')
+          : (this.currentMode === 'practice_words' ? '전체 혼합' : '전체 자판')),
       home: '기본 자리',
       top: '윗자리',
       bottom: '아랫자리',
@@ -3126,9 +3523,13 @@ class TypingReflexApp {
       general: this.lang === 'ko' ? '일상 영단어' : 'General Words',
       novel: this.lang === 'ko' ? '소설 / 단편' : 'Classic Novels',
       poem: this.lang === 'ko' ? '서정시' : 'Poetry',
-      essay: this.lang === 'ko' ? '명수필 / 고전' : 'Drama & Essays'
+      essay: this.lang === 'ko' ? '명수필 / 고전' : 'Drama & Essays',
+      cli: 'Git·Docker·CLI',
+      web_ts: 'TS·React·JS',
+      py_ai: 'Python·AI',
+      sys_sql: 'SQL·Rust·Go'
     };
-    const langTag = this.lang === 'ko' ? '한글' : 'EN';
+    const langTag = this.isEnFixedMode() ? 'EN' : (this.lang === 'ko' ? '한글' : 'EN');
     const subTag = subLabelMap[this.subOption] || this.subOption;
     this.elStudioBreadcrumbBtn.textContent = `${modeNames[this.currentMode] || '연습'} · ${subTag} · ${langTag}`;
   }
@@ -3233,7 +3634,8 @@ class TypingReflexApp {
       { mode: 'practice_position', title: '자리 연습', desc: '한/영 기본 자리 및 키 위치 집중 반복', keys: '자리 자모 position 기초' },
       { mode: 'practice_words', title: '낱말 연습', desc: '개발자 필수 영단어 및 일상 단어', keys: '낱말 단어 words 개발자' },
       { mode: 'practice_sentences', title: '짧은 글 연습', desc: '한국 문학 구절 및 영미 고전 문장', keys: '짧은 글 문장 문학 소설 시' },
-      { mode: 'practice_code', title: '코드 연습 (CodeLab)', desc: '47개 알고리즘·AI·아키텍처·스펙 실시간 코딩', keys: '코드 연습 codelab 알고리즘 ai' }
+      { mode: 'practice_snippets', title: '한 줄 실무 코드·CLI (160선)', desc: 'Git · Docker · SQL · TS · Python · Rust 원라이너 기호 순발력', keys: '스니펫 한줄 코드 cli git docker sql typescript rust' },
+      { mode: 'practice_code', title: '코드 연습 (CodeLab)', desc: '180개 알고리즘·AI·아키텍처·실무·스펙 실시간 코딩', keys: '코드 연습 codelab 알고리즘 ai' }
     ];
     modeDefs.forEach(m => {
       if (`${m.title} ${m.desc} ${m.keys}`.toLowerCase().includes(query)) {
@@ -3290,6 +3692,8 @@ class TypingReflexApp {
 
     // 3. 스튜디오 설정 빠른 실행 검색
     const settingActions = [
+      { title: '화면 테마: 스튜디오 다크', sub: '어두운 워크벤치 다크 테마로 전환', keys: '테마 다크 어두운 dark theme', run: () => this.setThemeSetting('dark') },
+      { title: '화면 테마: 웜 라이트', sub: '밝은 웜 페이퍼 세라믹 라이트 테마로 전환', keys: '테마 라이트 웜 페이퍼 화이트 밝은 light theme', run: () => this.setThemeSetting('light') },
       { title: '상단 실시간 통계 패널 접기/펼치기', sub: '반응속도 · HW 지연 · 10지 밸런스 시트 토글 (Ctrl+I)', keys: '통계 패널 리포트 손가락 밸런스 telemetry ctrl+i', run: () => this.toggleTelemetryPanel() },
       { title: '손가락 구역 색상 토글', sub: '열손가락 키캡 컬러 힌트 켜기/끄기', keys: '손가락 구역 색상 컬러 zone', run: () => this.setZoneColorsSetting(!this.userSettings.showZoneColors) },
       { title: '속도 히트맵 오버레이 토글', sub: '키캡 위 평균 반응속도 및 오타율 시각화', keys: '히트맵 heatmap 속도', run: () => this.setHeatmapEnabled(!this.userSettings.heatmapEnabled) },
@@ -3347,6 +3751,7 @@ class TypingReflexApp {
   syncSettingsUI() {
     const s = this.userSettings || this.getDefaultUserSettings();
     const isCodeLab = this.currentMode === 'practice_code';
+    const isEnFixed = this.isEnFixedMode();
     const zonesOn = Boolean(s.showZoneColors);
     const heatmapOn = Boolean(s.heatmapEnabled);
     const opacityVal = Number(s.handOpacity);
@@ -3354,15 +3759,46 @@ class TypingReflexApp {
     const soundProf = s.soundProfile || 'thock';
     const codelabWide = Boolean(this.codeLab.keyboardHidden);
     const generalHidden = Boolean(s.generalKbdHidden);
-    const effectiveLang = isCodeLab ? (s.lang || this._nonCodeLang || 'ko') : this.lang;
-    const soundShortMap = {
-      thock: '도각',
-      tactile: '갈축',
-      linear: '적축',
-      clicky: '청축',
-      mute: '무음'
-    };
+    const effectiveLang = isEnFixed ? (s.lang || this._nonCodeLang || 'ko') : this.lang;
 
+    document.body.classList.toggle('zones-off', !zonesOn);
+
+    // 1) 상단 우측 슬림 설정 팝오버 동기화
+    if (this.elPopTileZones) {
+      this.elPopTileZones.setAttribute('aria-pressed', String(zonesOn));
+    }
+    if (this.elPopTileZonesSub) {
+      this.elPopTileZonesSub.textContent = zonesOn ? 'ON · 구역 컬러' : 'OFF · 목표키 집중';
+      this.elPopTileZonesSub.classList.toggle('is-on', zonesOn);
+    }
+    if (this.elPopTileHeatmap) {
+      this.elPopTileHeatmap.setAttribute('aria-pressed', String(heatmapOn));
+    }
+    if (this.elPopTileHeatmapSub) {
+      this.elPopTileHeatmapSub.textContent = heatmapOn ? 'ON' : 'OFF';
+      this.elPopTileHeatmapSub.classList.toggle('is-on', heatmapOn);
+    }
+    if (this.elPopTileWide) {
+      if (isCodeLab) {
+        this.elPopTileWide.setAttribute('aria-pressed', String(codelabWide));
+        if (this.elPopTileWideTitle) this.elPopTileWideTitle.textContent = '넓게 보기';
+        if (this.elPopTileWideSub) {
+          this.elPopTileWideSub.textContent = codelabWide ? 'ON · 키보드 숨김' : 'OFF · 키보드 표시';
+          this.elPopTileWideSub.classList.toggle('is-on', codelabWide);
+        }
+      } else {
+        this.elPopTileWide.setAttribute('aria-pressed', String(!generalHidden));
+        if (this.elPopTileWideTitle) this.elPopTileWideTitle.textContent = '가상 키보드';
+        if (this.elPopTileWideSub) {
+          this.elPopTileWideSub.textContent = generalHidden ? '숨김' : '표시 중';
+          this.elPopTileWideSub.classList.toggle('is-on', !generalHidden);
+        }
+      }
+    }
+    if (this.elPopLangKo) this.elPopLangKo.classList.toggle('active', effectiveLang === 'ko');
+    if (this.elPopLangEn) this.elPopLangEn.classList.toggle('active', effectiveLang === 'en');
+
+    // 2) 통합 메뉴 우측 퀵 설정 독 (숨김 DOM 호환 동기화)
     const syncQuickTileSet = (zonesTile, zonesSub, wideTile, wideTitle, wideSub, heatTile, heatSub, langTile, langSub) => {
       if (zonesTile) {
         zonesTile.classList.toggle('is-active-teal', zonesOn);
@@ -3375,7 +3811,7 @@ class TypingReflexApp {
           wideTile.classList.toggle('is-active-teal', codelabWide);
           wideTile.setAttribute('aria-pressed', String(codelabWide));
           if (wideTitle) wideTitle.textContent = '넓게 보기';
-          if (wideSub) wideSub.textContent = codelabWide ? '2.1× 집중 모드 ON' : '기본 (키보드 표시)';
+          if (wideSub) wideSub.textContent = codelabWide ? '집중 모드 ON' : '기본 (키보드 표시)';
         } else {
           wideTile.classList.toggle('is-active-teal', !generalHidden);
           wideTile.setAttribute('aria-pressed', String(!generalHidden));
@@ -3391,11 +3827,11 @@ class TypingReflexApp {
       if (heatSub) heatSub.textContent = heatmapOn ? '켜짐 · 키캡 오버레이' : '꺼짐';
 
       if (langTile) {
-        langTile.classList.toggle('is-active-orange', !isCodeLab);
-        langTile.classList.toggle('is-muted-note', isCodeLab);
+        langTile.classList.toggle('is-active-orange', !isEnFixed);
+        langTile.classList.toggle('is-muted-note', isEnFixed);
       }
       if (langSub) {
-        if (isCodeLab) {
+        if (isEnFixed) {
           langSub.textContent = `EN 고정 (일반: ${effectiveLang === 'ko' ? '한글' : 'EN'})`;
         } else {
           langSub.textContent = effectiveLang === 'ko' ? '한글 두벌식' : '영문 QWERTY';
@@ -3403,15 +3839,6 @@ class TypingReflexApp {
       }
     };
 
-    // 1) 상단 우측 빠른 설정 팝오버 동기화
-    syncQuickTileSet(
-      this.elPopTileZones, this.elPopTileZonesSub,
-      this.elPopTileWide, this.elPopTileWideTitle, this.elPopTileWideSub,
-      this.elPopTileHeatmap, this.elPopTileHeatmapSub,
-      this.elPopTileLang, this.elPopTileLangSub
-    );
-
-    // 2) 통합 메뉴 우측 퀵 설정 독 (안 C) 동기화
     syncQuickTileSet(
       this.elDockTileZones, this.elDockTileZonesSub,
       this.elDockTileWide, this.elDockTileWideTitle, this.elDockTileWideSub,
@@ -3441,8 +3868,7 @@ class TypingReflexApp {
     if (this.elDockExplainBtn) this.elDockExplainBtn.style.display = isCodeLab ? 'inline-flex' : 'none';
 
     if (this.elSettingsSummary) {
-      const langBadge = isCodeLab ? 'EN 고정' : (effectiveLang === 'ko' ? '한글' : 'EN');
-      this.elSettingsSummary.textContent = `${langBadge} · ${soundShortMap[soundProf] || '도각'} · ${opacityPct}%${heatmapOn ? ' · 히트맵' : ''}`;
+      this.elSettingsSummary.textContent = '설정';
     }
 
     if (this.elTelemetryHeatmapBtn) {
@@ -3456,6 +3882,23 @@ class TypingReflexApp {
     if (this.elHubToggleHeatmap) this.elHubToggleHeatmap.checked = heatmapOn;
     if (this.elHubWideOff) this.elHubWideOff.classList.toggle('active', !codelabWide);
     if (this.elHubWideOn) this.elHubWideOn.classList.toggle('active', codelabWide);
+
+    const activeTheme = s.theme === 'light' ? 'light' : 'dark';
+    [
+      [this.elPopThemeDark, this.elPopThemeLight],
+      [this.elDockThemeDark, this.elDockThemeLight],
+      [this.elHubThemeDark, this.elHubThemeLight],
+      [this.elWbThemeDark, this.elWbThemeLight]
+    ].forEach(([darkEl, lightEl]) => {
+      if (darkEl) {
+        darkEl.classList.toggle('active', activeTheme === 'dark');
+        darkEl.setAttribute('aria-pressed', String(activeTheme === 'dark'));
+      }
+      if (lightEl) {
+        lightEl.classList.toggle('active', activeTheme === 'light');
+        lightEl.setAttribute('aria-pressed', String(activeTheme === 'light'));
+      }
+    });
 
     if ((this.elHubProgressText || this.elMenuCodeLabProgress) && window.CODE_CURRICULUM) {
       const lists = Object.values(window.CODE_CURRICULUM);
@@ -3472,6 +3915,8 @@ class TypingReflexApp {
       if (this.elHubProgressText) this.elHubProgressText.textContent = `현재 완료한 레슨: ${solved} / ${total}`;
       if (this.elMenuCodeLabProgress) this.elMenuCodeLabProgress.textContent = `완료 ${solved} / ${total}`;
     }
+
+    this.syncWorkbenchDrawerUI();
   }
 
   // =========================================================================
@@ -3782,6 +4227,7 @@ class TypingReflexApp {
     if (this.elHubProgressText) {
       this.elHubProgressText.textContent = `현재 완료한 레슨: ${allSolved} / ${allTotal}`;
     }
+    this.syncWorkbenchDrawerUI();
   }
 
   startCodeLabMode() {
@@ -3894,6 +4340,13 @@ class TypingReflexApp {
         btn.classList.toggle('active', btn.getAttribute('data-typemode') === typeMode);
       });
     }
+    if (this.elCodeQuickModeBtns) {
+      this.elCodeQuickModeBtns.forEach(btn => {
+        const isActive = btn.getAttribute('data-codetype') === typeMode;
+        btn.classList.toggle('active', isActive);
+        btn.setAttribute('aria-selected', String(isActive));
+      });
+    }
 
     this.loadCodeLabLesson(this.codeLab.lang, this.codeLab.lessonIndex, customCode);
   }
@@ -3903,7 +4356,7 @@ class TypingReflexApp {
     this.codeLab.showSkeletonHint = !this.codeLab.showSkeletonHint;
     if (this.elCodeHintBtn) {
       this.elCodeHintBtn.classList.toggle('active', this.codeLab.showSkeletonHint);
-      this.elCodeHintBtn.textContent = this.codeLab.showSkeletonHint ? '🙈 힌트 숨기기' : '👁️ 빈칸 힌트';
+      this.elCodeHintBtn.textContent = this.codeLab.showSkeletonHint ? '힌트 숨기기' : '빈칸 힌트 (F2)';
     }
     this.renderCodeLabEditor();
     if (this.elCodeHiddenInput) this.elCodeHiddenInput.focus();
@@ -4001,6 +4454,14 @@ class TypingReflexApp {
     const lesson = list[index];
     this.codeLab.currentLesson = lesson;
     this.updatePyodideStatusBadge(this.codeRunner.pyodideStatus);
+    if (this.elCodeQuickModeBtns) {
+      this.elCodeQuickModeBtns.forEach(btn => {
+        const isActive = btn.getAttribute('data-codetype') === this.codeLab.typeMode;
+        btn.classList.toggle('active', isActive);
+        btn.setAttribute('aria-selected', String(isActive));
+      });
+    }
+    this.syncWorkbenchDrawerUI();
 
     const filenames = {
       javascript: 'solution.js',
@@ -4012,10 +4473,20 @@ class TypingReflexApp {
       this.elCodeFilename.textContent = filenames[lang] || 'solution.txt';
     }
 
+    this.codeLab._execSeq = (this.codeLab._execSeq || 0) + 1;
     clearTimeout(this.codeLab._wrongTimer);
+    clearTimeout(this.codeLab._autoExecTimer);
+    clearTimeout(this.codeLab._auditAutoTimer);
+    this.codeLab._wrongTimer = null;
+    this.codeLab._autoExecTimer = null;
+    this.codeLab._auditAutoTimer = null;
     this.codeLab.lastWrongIdx = null;
     this.codeLab.showSkeletonHint = false;
     this.codeLab.fullText = lesson.code.replace(/\r\n/g, '\n');
+    if (this.elCodeRunBtn) {
+      this.elCodeRunBtn.disabled = false;
+      this.elCodeRunBtn.textContent = '실행 · Ctrl+Enter';
+    }
 
     const isAudit = this.codeLab.typeMode === 'audit';
     const isSandbox = this.codeLab.typeMode === 'sandbox';
@@ -4054,7 +4525,7 @@ class TypingReflexApp {
     }
     if (this.elCodeSandboxResetBtn) {
       this.elCodeSandboxResetBtn.style.display = isEditable ? 'inline-flex' : 'none';
-      this.elCodeSandboxResetBtn.textContent = isAudit ? '↺ 버그 복원' : '↺ 원본 복원';
+      this.elCodeSandboxResetBtn.textContent = isAudit ? '버그 복원' : '원본 복원';
     }
 
     if (this.elCodeAuditBanner) {
@@ -4076,28 +4547,28 @@ class TypingReflexApp {
       if (this.elCodeHintBtn) {
         this.elCodeHintBtn.style.display = 'inline-flex';
         this.elCodeHintBtn.classList.remove('active');
-        this.elCodeHintBtn.textContent = '👁️ 빈칸 힌트';
+        this.elCodeHintBtn.textContent = '빈칸 힌트 (F2)';
       }
       if (this.elCodeEditorModeHint) {
-        this.elCodeEditorModeHint.textContent = '💡 빈칸에 로직 직접 입력 · Tab/Enter: 다음 빈칸 · F2: 힌트 · 실행: Ctrl+Enter';
+        this.elCodeEditorModeHint.textContent = '빈칸 입력 · Tab 다음 · F2 힌트 · Ctrl+Enter 실행';
       }
     } else if (isAudit) {
       this.codeLab.skeletonModel = null;
       if (this.elCodeHintBtn) this.elCodeHintBtn.style.display = 'none';
       if (this.elCodeEditorModeHint) {
-        this.elCodeEditorModeHint.textContent = '🔍 AI 코드 리뷰: 버그 줄만 수정 후 Ctrl+Enter로 실패 테스트 해결';
+        this.elCodeEditorModeHint.textContent = 'AI 코드 리뷰 · 결함 수정 후 Ctrl+Enter 실행';
       }
     } else if (isSandbox) {
       this.codeLab.skeletonModel = null;
       if (this.elCodeHintBtn) this.elCodeHintBtn.style.display = 'none';
       if (this.elCodeEditorModeHint) {
-        this.elCodeEditorModeHint.textContent = '🛠️ 자유 수정: 코드 변형·리팩터링 · Tab: 4칸 들여쓰기 · 채점: Ctrl+Enter';
+        this.elCodeEditorModeHint.textContent = '자유 편집 · Tab 4칸 들여쓰기 · Ctrl+Enter 실행';
       }
     } else {
       this.codeLab.skeletonModel = null;
       if (this.elCodeHintBtn) this.elCodeHintBtn.style.display = 'none';
       if (this.elCodeEditorModeHint) {
-        this.elCodeEditorModeHint.textContent = '💡 줄바꿈: Enter · 들여쓰기: Tab · 실행: Ctrl+Enter';
+        this.elCodeEditorModeHint.textContent = 'Enter 줄바꿈 · Tab 들여쓰기 · Ctrl+Enter 실행';
       }
     }
 
@@ -4122,16 +4593,16 @@ class TypingReflexApp {
     this.renderCodeLabTestsList(lesson.tests);
     if (this.elCodeTestsSummary) {
       this.elCodeTestsSummary.className = 'tests-summary-badge';
-      this.elCodeTestsSummary.textContent = '대기 중 ⏳';
+      this.elCodeTestsSummary.textContent = '대기 중';
     }
-    this.updateCodeLabTestStatusIndicators('', '대기', '⏳ 테스트 대기 중');
+    this.updateCodeLabTestStatusIndicators('', '대기', '테스트 대기 중');
     if (this.elCodeConsoleOutput) {
       this.elCodeConsoleOutput.className = 'console-output';
       this.elCodeConsoleOutput.innerHTML = isAudit
-        ? '<span class="console-placeholder">> AI가 작성한 결함 코드입니다. [▶ 코드 실행] 또는 수정 후 Ctrl+Enter로 버그를 검증하세요.</span>'
+        ? '<span class="console-placeholder">&gt; AI가 작성한 결함 코드입니다. 수정 후 [실행 · Ctrl+Enter]로 버그를 검증하세요.</span>'
         : isSandbox
-          ? '<span class="console-placeholder">> 코드를 자유롭게 수정한 뒤 [▶ 코드 실행] 또는 Ctrl+Enter로 검증하세요.</span>'
-          : '<span class="console-placeholder">> 코드를 타이핑 완료하거나 [코드 실행]을 누르면 결과가 출력됩니다.</span>';
+          ? '<span class="console-placeholder">&gt; 코드를 자유롭게 수정한 뒤 [실행 · Ctrl+Enter]로 검증하세요.</span>'
+          : '<span class="console-placeholder">&gt; 코드를 타이핑 완료하거나 [실행 · Ctrl+Enter]를 누르면 결과가 출력됩니다.</span>';
     }
     if (this.elCodeExecTime) this.elCodeExecTime.textContent = '실행 시간: -- ms';
 
@@ -4146,7 +4617,9 @@ class TypingReflexApp {
 
     // AI 리뷰 모드 진입 시 즉시 실패 테스트를 시각화해 버그 사냥 유도 (Python은 Pyodide 준비 시)
     if (isAudit && (lang !== 'python' || this.codeRunner.pyodideStatus === 'ready')) {
-      setTimeout(() => {
+      clearTimeout(this.codeLab._auditAutoTimer);
+      this.codeLab._auditAutoTimer = setTimeout(() => {
+        this.codeLab._auditAutoTimer = null;
         if (this.codeLab.currentLesson === lesson && this.codeLab.typeMode === 'audit') {
           this.executeCodeLabTests();
         }
@@ -4277,7 +4750,7 @@ class TypingReflexApp {
       item.innerHTML = `
         <div class="test-row-header">
           <span class="test-case-name">${testName}</span>
-          <span class="test-case-badge" style="color:#94a3b8">대기 중</span>
+          <span class="test-case-badge is-pending">대기 중</span>
         </div>
         <div class="test-case-details">
           <span>입력: <code>${inStr}</code></span>
@@ -4540,17 +5013,17 @@ class TypingReflexApp {
       this.targetKeyCode = 'Enter';
       this.targetShift = false;
       this.renderer.setTargetKey('Enter', false);
-      this.updateFingerBadge('R_PINKY', isLast ? 'Ctrl+Enter ▶ 실행' : `Enter (빈칸 #${bIdx + 1}/${totalBlanks})`, false);
+      this.updateFingerBadge('R_PINKY', isLast ? 'Ctrl+Enter 실행' : `Enter (빈칸 #${bIdx + 1}/${totalBlanks})`, false);
     } else if (this.isEditableCodeMode()) {
       this.targetKeyCode = null;
       this.targetShift = false;
       this.renderer.clearTargets();
-      if (this.elFingerGuideBadge) {
-        const isAudit = this.codeLab.typeMode === 'audit';
-        this.elFingerGuideBadge.innerHTML = isAudit
-          ? `<span class="badge-dot" style="background:#f43f5e"></span>🔍 AI 코드 리뷰 — 결함이 있는 줄을 수정한 뒤 <strong>Ctrl+Enter</strong>로 버그를 해결하세요`
-          : `<span class="badge-dot" style="background:#f97316"></span>🛠️ 자유 수정(Sandbox) — 코드를 자유롭게 변형·리팩터링하고 <strong>Ctrl+Enter</strong>로 테스트하세요`;
-      }
+      const isAudit = this.codeLab.typeMode === 'audit';
+      const editableHtml = isAudit
+        ? `<span class="ckp-dot" style="background:#f43f5e"></span>AI 코드 리뷰 · 결함 수정 후 <strong>Ctrl+Enter</strong>`
+        : `<span class="ckp-dot" style="background:#f97316"></span>자유 편집 · 수정 후 <strong>Ctrl+Enter</strong>`;
+      if (this.elFingerGuideBadge) this.elFingerGuideBadge.innerHTML = editableHtml;
+      if (this.elCodeFingerBadge) this.elCodeFingerBadge.innerHTML = editableHtml;
     } else {
       this.targetKeyCode = null;
       this.targetShift = false;
@@ -4662,7 +5135,14 @@ class TypingReflexApp {
     this.updateCodeLabLineHint();
 
     if (this.codeLab.cursorIdx >= text.length) {
-      setTimeout(() => this.executeCodeLabTests(), 180);
+      clearTimeout(this.codeLab._autoExecTimer);
+      const scheduledLesson = this.codeLab.currentLesson;
+      this.codeLab._autoExecTimer = setTimeout(() => {
+        this.codeLab._autoExecTimer = null;
+        if (this.currentMode === 'practice_code' && this.codeLab.currentLesson === scheduledLesson) {
+          this.executeCodeLabTests();
+        }
+      }, 180);
     }
   }
 
@@ -4750,6 +5230,23 @@ class TypingReflexApp {
     }
   }
 
+  advanceCodeLabPrevLesson() {
+    const filtered = this.getFilteredCodeLabLessons(this.codeLab.lang, this.codeLab.difficulty, this.codeLab.track);
+    if (filtered.length > 0) {
+      const pos = filtered.findIndex(item => item.originalIndex === this.codeLab.lessonIndex);
+      const basePos = pos >= 0 ? pos : 0;
+      const prevItem = filtered[(basePos - 1 + filtered.length) % filtered.length];
+      if (this.elCodeProblemSelect) this.elCodeProblemSelect.value = String(prevItem.originalIndex);
+      this.loadCodeLabLesson(this.codeLab.lang, prevItem.originalIndex);
+      return;
+    }
+    const list = window.CODE_CURRICULUM[this.codeLab.lang] || [];
+    if (list.length === 0) return;
+    const prevIdx = (this.codeLab.lessonIndex - 1 + list.length) % list.length;
+    if (this.elCodeProblemSelect) this.elCodeProblemSelect.value = prevIdx;
+    this.loadCodeLabLesson(this.codeLab.lang, prevIdx);
+  }
+
   advanceCodeLabNextLesson() {
     const filtered = this.getFilteredCodeLabLessons(this.codeLab.lang, this.codeLab.difficulty, this.codeLab.track);
     if (filtered.length > 0) {
@@ -4766,7 +5263,6 @@ class TypingReflexApp {
   }
 
   updateCodeLabMetricsUI() {
-    if (!this.elCodeKpm || !this.elCodeAcc || !this.elCodeTime) return;
     const now = performance.now();
     const elapsedSec = this.codeLab.startTime ? Math.max(0.1, (now - this.codeLab.startTime) / 1000) : 0;
 
@@ -4775,9 +5271,11 @@ class TypingReflexApp {
       ? Math.round((this.codeLab.correctStrokes / this.codeLab.totalStrokes) * 100)
       : 100;
 
-    this.elCodeKpm.textContent = String(kpm);
-    this.elCodeAcc.textContent = `${acc}%`;
-    this.elCodeTime.textContent = `${elapsedSec.toFixed(1)}s`;
+    if (this.elCodeKpm) this.elCodeKpm.textContent = String(kpm);
+    if (this.elCodeAcc) this.elCodeAcc.textContent = `${acc}%`;
+    if (this.elCodeTime) this.elCodeTime.textContent = `${elapsedSec.toFixed(1)}s`;
+    if (this.elCodeInlineKpm) this.elCodeInlineKpm.textContent = String(kpm);
+    if (this.elCodeInlineAcc) this.elCodeInlineAcc.textContent = `${acc}%`;
 
     // 상단 공통 지표 갱신 (WPM / KPM 단위 일관성 유지)
     const wpm = Math.round(kpm / 5);
@@ -4802,12 +5300,12 @@ class TypingReflexApp {
         this.updateCodeLabLineHint();
         if (this.elCodeTestsSummary) {
           this.elCodeTestsSummary.className = 'tests-summary-badge failed';
-          this.elCodeTestsSummary.textContent = '빈칸 미입력 ⚠️';
+          this.elCodeTestsSummary.textContent = '빈칸 미입력';
         }
-        this.updateCodeLabTestStatusIndicators('failed', '미입력', '⚠️ 빈칸 미입력 · 확인하기');
+        this.updateCodeLabTestStatusIndicators('failed', '미입력', '빈칸 미입력 · 확인하기');
         if (this.elCodeConsoleOutput) {
           this.elCodeConsoleOutput.className = 'console-output has-error';
-          this.elCodeConsoleOutput.textContent = `⚠️ [빈칸 #${recon.missingBlankIdx + 1}] 비어 있는 빈칸에 로직을 입력한 뒤 실행하세요.`;
+          this.elCodeConsoleOutput.textContent = `[빈칸 #${recon.missingBlankIdx + 1}] 비어 있는 빈칸에 로직을 입력한 뒤 실행하세요.`;
         }
         if (options && options.fromUserAction) {
           this.switchCodeLabDescTab('tests');
@@ -4818,11 +5316,14 @@ class TypingReflexApp {
       codeToRun = recon.code;
     }
 
+    const execSeq = (this.codeLab._execSeq = (this.codeLab._execSeq || 0) + 1);
+    const runLang = this.codeLab.lang;
+
     if (this.elCodeTestsSummary) {
       this.elCodeTestsSummary.className = 'tests-summary-badge';
-      this.elCodeTestsSummary.textContent = '실행 중 ⚙️...';
+      this.elCodeTestsSummary.textContent = '실행 중...';
     }
-    this.updateCodeLabTestStatusIndicators('', '실행중', '⚙️ 테스트 실행 중...');
+    this.updateCodeLabTestStatusIndicators('', '실행중', '테스트 실행 중...');
 
     if (this.elCodeRunBtn) {
       this.elCodeRunBtn.disabled = true;
@@ -4831,24 +5332,29 @@ class TypingReflexApp {
 
     let result = null;
     try {
-      if (this.codeLab.lang === 'javascript') {
+      if (runLang === 'javascript') {
         result = await this.codeRunner.runJavaScript(codeToRun, lesson.entryPoint, lesson.tests);
-      } else if (this.codeLab.lang === 'python') {
+      } else if (runLang === 'python') {
         result = await this.codeRunner.runPython(codeToRun, lesson.entryPoint, lesson.tests, (status) => {
+          if (execSeq !== this.codeLab._execSeq || this.codeLab.currentLesson !== lesson || this.codeLab.lang !== runLang) return;
           if (this.elCodeConsoleOutput) this.elCodeConsoleOutput.textContent = status;
         });
-      } else if (this.codeLab.lang === 'c') {
+      } else if (runLang === 'c') {
         result = this.codeRunner.runC(codeToRun, lesson.entryPoint, lesson.tests);
-      } else if (this.codeLab.lang === 'spec') {
+      } else if (runLang === 'spec') {
         result = this.codeRunner.runSpec(codeToRun, lesson);
       }
     } catch (e) {
       result = { success: false, error: e.toString(), tests: [], logs: [], allPassed: false, elapsedMs: 0 };
     } finally {
-      if (this.elCodeRunBtn) {
+      if (execSeq === this.codeLab._execSeq && this.elCodeRunBtn) {
         this.elCodeRunBtn.disabled = false;
-        this.elCodeRunBtn.textContent = '▶ 코드 실행 (Ctrl+Enter)';
+        this.elCodeRunBtn.textContent = '실행 · Ctrl+Enter';
       }
+    }
+
+    if (execSeq !== this.codeLab._execSeq || this.codeLab.currentLesson !== lesson || this.codeLab.lang !== runLang) {
+      return;
     }
 
     if (this.elCodeExecTime) {
@@ -4860,8 +5366,8 @@ class TypingReflexApp {
         this.elCodeConsoleOutput.className = 'console-output';
         const logText = (result.logs && result.logs.length > 0) ? result.logs.join('\n') : '';
         const summaryText = result.allPassed
-          ? `🎉 [SUCCESS] 모든 테스트 케이스를 성공적으로 통과했습니다! (${lesson.tests.length}/${lesson.tests.length} Passed)`
-          : `⚠️ [FAILED] 일부 테스트 케이스에서 불일치가 발생했습니다.`;
+          ? `[SUCCESS] 모든 테스트 케이스를 통과했습니다 (${lesson.tests.length}/${lesson.tests.length} Passed)`
+          : `[FAILED] 일부 테스트 케이스에서 불일치가 발생했습니다.`;
         this.elCodeConsoleOutput.textContent = logText ? `${logText}\n\n${summaryText}` : summaryText;
         if (result.allPassed && !this.isEditableCodeMode()) {
           const wrap = document.createElement('div');
@@ -4869,7 +5375,7 @@ class TypingReflexApp {
           ctaBtn.type = 'button';
           ctaBtn.className = 'codelab-sandbox-cta';
           ctaBtn.id = 'codelab-postpass-sandbox-btn';
-          ctaBtn.textContent = '🛠️ 자유 수정(Sandbox)으로 코드 변형·리팩터링하기';
+          ctaBtn.textContent = '자유 편집(Sandbox)으로 코드 변형·리팩터링하기';
           ctaBtn.addEventListener('click', () => {
             this.setCodeLabTypeMode('sandbox', codeToRun);
           });
@@ -4891,16 +5397,14 @@ class TypingReflexApp {
           item.className = 'test-case-item ' + (tRes.passed ? 'test-passed' : 'test-failed');
           const badge = item.querySelector('.test-case-badge');
           if (badge) {
-            badge.style.color = tRes.passed ? '#34d399' : '#f87171';
-            badge.textContent = tRes.passed ? '통과 ✅' : '실패 ❌';
+            badge.className = `test-case-badge ${tRes.passed ? 'is-pass' : 'is-fail'}`;
+            badge.textContent = tRes.passed ? '통과' : '실패';
           }
           const detailSuffix = tRes.detail ? ` (${tRes.detail})` : '';
           const actualStr = (tRes.actual === undefined ? 'undefined' : JSON.stringify(tRes.actual)) + detailSuffix;
           const actBox = document.createElement('div');
           actBox.className = 'test-actual-val';
-          actBox.style.fontSize = '11px';
-          actBox.style.fontFamily = 'monospace';
-          actBox.innerHTML = `실제 반환값: <code style="color:${tRes.passed ? '#34d399' : '#f87171'}">${this.escapeHtml(actualStr)}</code>`;
+          actBox.innerHTML = `실제 반환값: <code class="test-actual-code ${tRes.passed ? 'is-pass' : 'is-fail'}">${this.escapeHtml(actualStr)}</code>`;
           item.appendChild(actBox);
         }
       });
@@ -4912,21 +5416,21 @@ class TypingReflexApp {
     if (this.elCodeTestsSummary) {
       if (result.allPassed) {
         this.elCodeTestsSummary.className = 'tests-summary-badge passed';
-        this.elCodeTestsSummary.textContent = `모두 통과 (${lesson.tests.length}/${lesson.tests.length}) ✅`;
+        this.elCodeTestsSummary.textContent = `모두 통과 (${lesson.tests.length}/${lesson.tests.length})`;
         this.updateCodeLabTestStatusIndicators(
           'passed',
-          `${lesson.tests.length}/${lesson.tests.length} ✓`,
-          `✓ 테스트 ${lesson.tests.length}/${lesson.tests.length} 통과 (${result.elapsedMs || 0}ms)`
+          `${lesson.tests.length}/${lesson.tests.length}`,
+          `테스트 ${lesson.tests.length}/${lesson.tests.length} 통과 (${result.elapsedMs || 0}ms)`
         );
         this.markCodeLabLessonSolved(lesson.id);
         if (window.soundEngine) window.soundEngine.playComplete();
       } else {
         this.elCodeTestsSummary.className = 'tests-summary-badge failed';
-        this.elCodeTestsSummary.textContent = '테스트 실패 ❌';
+        this.elCodeTestsSummary.textContent = `테스트 실패 (${passedCnt}/${totalCnt})`;
         this.updateCodeLabTestStatusIndicators(
           'failed',
-          `${passedCnt}/${totalCnt} ❌`,
-          `❌ 테스트 실패 (${passedCnt}/${totalCnt}) · 상세 보기`
+          `${passedCnt}/${totalCnt}`,
+          `테스트 실패 (${passedCnt}/${totalCnt}) · 상세 보기`
         );
         if (options && options.fromUserAction) {
           this.switchCodeLabDescTab('tests');
@@ -4973,7 +5477,7 @@ class TypingReflexApp {
 
     if (this.elCodeWideToggleBtn) {
       this.elCodeWideToggleBtn.classList.toggle('active', wide);
-      this.elCodeWideToggleBtn.textContent = wide ? '기본 보기 (키보드)' : '넓게 보기';
+      this.elCodeWideToggleBtn.textContent = wide ? '키보드 표시' : '키보드 숨김';
     }
 
     if (this.currentMode !== 'practice_code') {
@@ -5111,6 +5615,9 @@ class TypingReflexApp {
     }
 
     this.elCodeModalOverlay.style.display = 'flex';
+    if (this.elModalCloseBtn) {
+      setTimeout(() => this.elModalCloseBtn.focus(), 30);
+    }
   }
 
   closeCodeLabModal() {
@@ -5128,10 +5635,10 @@ class TypingReflexApp {
     const includeOverview = options.includeOverview !== false;
     const exp = lesson.explanation;
     if (!exp) {
-      return `<p style="color:#94a3b8; font-size:13px;">${lesson.description}</p>`;
+      return `<p class="explain-empty-desc">${this.escapeHtml(lesson.description)}</p>`;
     }
 
-    const conceptsHtml = (exp.keyConcepts || []).map(c => `<span class="concept-chip">${c}</span>`).join('');
+    const conceptsHtml = (exp.keyConcepts || []).map(c => `<span class="concept-chip">${this.escapeHtml(c)}</span>`).join('');
 
     const linesHtml = (exp.lineByLine || []).map(item => `
       <div class="line-explain-item" data-line="${item.line}" title="클릭하면 왼쪽 에디터 L${item.line} 줄로 이동합니다">
@@ -5140,12 +5647,12 @@ class TypingReflexApp {
           <code class="line-code-snippet">${this.buildHighlightedCodeHTML((item.code || '').trim(), this.codeLab.lang)}</code>
           <span class="line-active-pill">● 현재 줄</span>
         </div>
-        <p class="line-explain-text">${item.explain}</p>
+        <p class="line-explain-text">${this.escapeHtml(item.explain)}</p>
       </div>
     `).join('');
 
     const pitfallsHtml = (exp.pitfalls || []).map(p => `
-      <div class="pitfall-item">${p}</div>
+      <div class="pitfall-item">${this.escapeHtml(p)}</div>
     `).join('');
 
     let overviewBlocks = '';
@@ -5173,7 +5680,7 @@ class TypingReflexApp {
       overviewBlocks = `
         <!-- 요약 & 핵심 개념 -->
         <div class="explain-summary-card">
-          <p class="explain-summary-text">${exp.summary || lesson.description}</p>
+          <p class="explain-summary-text">${this.escapeHtml(exp.summary || lesson.description)}</p>
           <div class="concept-chips-container" style="margin:0;">${conceptsHtml}</div>
         </div>
         ${refactorHtml}
@@ -5197,16 +5704,16 @@ class TypingReflexApp {
           <div class="complexity-row">
             <div class="complexity-header-line">
               <span class="complexity-tag">시간 복잡도</span>
-              <span class="complexity-val">${exp.complexity?.time || lesson.complexity.time}</span>
+              <span class="complexity-val">${this.escapeHtml(exp.complexity?.time || lesson.complexity.time)}</span>
             </div>
-            <span class="complexity-why">${exp.complexity?.timeWhy || ''}</span>
+            <span class="complexity-why">${this.escapeHtml(exp.complexity?.timeWhy || '')}</span>
           </div>
           <div class="complexity-row" style="margin-top:6px;">
             <div class="complexity-header-line">
               <span class="complexity-tag">공간 복잡도</span>
-              <span class="complexity-val">${exp.complexity?.space || lesson.complexity.space}</span>
+              <span class="complexity-val">${this.escapeHtml(exp.complexity?.space || lesson.complexity.space)}</span>
             </div>
-            <span class="complexity-why">${exp.complexity?.spaceWhy || ''}</span>
+            <span class="complexity-why">${this.escapeHtml(exp.complexity?.spaceWhy || '')}</span>
           </div>
         </div>
       </div>
@@ -5236,7 +5743,7 @@ class TypingReflexApp {
     // 1. 개요 탭의 빠른 태그 렌더링
     if (this.elCodeQuickTags) {
       if (exp && exp.keyConcepts) {
-        this.elCodeQuickTags.innerHTML = exp.keyConcepts.map(c => `<span class="concept-chip">${c}</span>`).join('');
+        this.elCodeQuickTags.innerHTML = exp.keyConcepts.map(c => `<span class="concept-chip">${this.escapeHtml(c)}</span>`).join('');
       } else {
         this.elCodeQuickTags.innerHTML = '';
       }
@@ -5289,7 +5796,7 @@ class TypingReflexApp {
     }
 
     const codeLabel = curLineCode || '(빈 줄)';
-    this.elCodeLineHint.innerHTML = `<b>[Line ${lineNum}]</b> <span style="color:#e2e8f0; font-family:monospace; margin-right:6px;">${this.escapeHtml(codeLabel)}</span> <span style="color:#94a3b8;">→ ${this.escapeHtml(explainText)}</span>`;
+    this.elCodeLineHint.innerHTML = `<b>[Line ${lineNum}]</b> <span class="line-hint-code">${this.escapeHtml(codeLabel)}</span> <span class="line-hint-explain">→ ${this.escapeHtml(explainText)}</span>`;
 
     // 좌측 에디터 현재 줄 인디케이터 동기화
     if (this.elCodeContent) {

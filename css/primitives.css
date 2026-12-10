@@ -1,0 +1,145 @@
+/* ==========================================================================
+   KeyReflex Studio Design System — Module 2: Base Reset & UI Primitives
+   ========================================================================== */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', 'Segoe UI', sans-serif;
+  background: radial-gradient(circle at 50% -15%, #161c2c 0%, #0d1018 48%, #090b10 100%);
+  color: var(--text-main);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px 18px 24px;
+  overflow-x: hidden;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+
+/* ==========================================================================
+   6. 공용 보조 버튼
+   ========================================================================== */
+.secondary-btn {
+  background: var(--bg-card);
+  border: 1px solid var(--border-strong);
+  color: var(--text-main);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 11px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.secondary-btn:hover,
+.secondary-btn.active {
+  background: rgba(249, 115, 22, 0.16);
+  border-color: var(--accent-orange);
+  color: var(--accent-orange-bright);
+}
+
+
+/* Unified UI Primitives (.ui-btn, .ui-seg, .ui-badge) */
+.ui-seg {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border-radius: 8px;
+  background: var(--bg-oled);
+  border: 1px solid var(--border-subtle);
+  gap: 2px;
+}
+
+.ui-seg-btn {
+  height: 27px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease;
+  white-space: nowrap;
+}
+
+.ui-seg-btn:hover {
+  color: var(--text-main);
+}
+
+.ui-seg-btn.active {
+  background: #1c2334;
+  color: var(--text-main);
+  font-weight: 700;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.22);
+}
+
+.ui-btn {
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 7px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: all 0.14s ease;
+  white-space: nowrap;
+}
+
+.ui-btn--sm {
+  height: 26px;
+  padding: 0 10px;
+  font-size: 11.5px;
+}
+
+.ui-btn--ghost {
+  background: transparent;
+  border: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+}
+
+.ui-btn--ghost:hover {
+  border-color: var(--border-strong);
+  color: var(--text-main);
+  background: rgba(148, 163, 184, 0.07);
+}
+
+.ui-btn--primary {
+  background: var(--accent-teal);
+  border: 1px solid var(--accent-teal);
+  color: #05201d;
+  font-weight: 700;
+}
+
+.ui-btn--primary:hover {
+  background: var(--accent-teal-bright);
+  border-color: var(--accent-teal-bright);
+}
+
+.ui-btn--primary:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.ui-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-card);
+  color: var(--text-muted);
+}

@@ -15,6 +15,11 @@
         .replace(/"/g, '&quot;');
     }
 
+    static isUnsafeRegexPattern(pat) {
+      if (typeof pat !== 'string' || pat.length > 256) return true;
+      return /\([^()]*[+*][^()]*\)\s*(?:[+*]|\{\d+,)/.test(pat);
+    }
+
     /**
      * JSON Schema 간이 표준 검증기 (재귀 지원)
      * 지원 키워드: type, properties, required, additionalProperties, enum,
@@ -51,6 +56,12 @@
           return { valid: false, reason: `${path}: 문자열 길이(${val.length}) > maxLength(${schema.maxLength})` };
         }
         if (typeof schema.pattern === 'string') {
+          if (SpecEngine.isUnsafeRegexPattern(schema.pattern)) {
+            return { valid: false, reason: `${path}: 과도한 백트래킹 위험(ReDoS)이 있는 정규표현식 패턴입니다.` };
+          }
+          if (val.length > 4096) {
+            return { valid: false, reason: `${path}: 정규표현식 검사 입력 길이(4096자) 초과` };
+          }
           try {
             const re = new RegExp(schema.pattern);
             if (!re.test(val)) {
@@ -490,7 +501,7 @@
         const y2 = isVertical ? b.y : b.cy;
         const dash = e.style === '-.->' ? ' stroke-dasharray="4 3"' : '';
         const labelEl = e.label
-          ? `<rect x="${(x1 + x2) / 2 - 26}" y="${(y1 + y2) / 2 - 9}" width="52" height="16" rx="4" fill="#100f14" stroke="#334155" stroke-width="1"/><text x="${(x1 + x2) / 2}" y="${(y1 + y2) / 2 + 3}" text-anchor="middle" fill="#fdba74" font-size="9" font-family="monospace">${SpecEngine.escapeXml(e.label.slice(0, 10))}</text>`
+          ? `<rect class="spec-svg-edge-bg" x="${(x1 + x2) / 2 - 26}" y="${(y1 + y2) / 2 - 9}" width="52" height="16" rx="4" fill="var(--bg-oled, #100f14)" stroke="var(--border-strong, #334155)" stroke-width="1"/><text class="spec-svg-edge-text" x="${(x1 + x2) / 2}" y="${(y1 + y2) / 2 + 3}" text-anchor="middle" fill="var(--accent-orange-bright, #fdba74)" font-size="9" font-family="monospace">${SpecEngine.escapeXml(e.label.slice(0, 10))}</text>`
           : '';
         return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#14b8a6" stroke-width="1.8"${dash} marker-end="url(#specArrow)"/>${labelEl}`;
       }).join('');
@@ -498,9 +509,9 @@
       const nodesSvg = Array.from(coords.values()).map(({ x, y, cx, cy, node }) => {
         const rx = node.shape === 'round' ? 16 : node.shape === 'diamond' ? 4 : 7;
         const stroke = node.shape === 'diamond' ? '#f97316' : node.shape === 'db' ? '#818cf8' : '#2dd4bf';
-        const fill = node.shape === 'diamond' ? '#251a14' : '#18171f';
+        const fill = node.shape === 'diamond' ? 'var(--spec-diamond-bg, #251a14)' : 'var(--bg-card, #18171f)';
         const lbl = SpecEngine.escapeXml(node.label.slice(0, 16));
-        return `<g><rect x="${x}" y="${y}" width="${boxW}" height="${boxH}" rx="${rx}" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/><text x="${cx}" y="${cy + 4}" text-anchor="middle" fill="#f3f1ea" font-size="10.5" font-weight="700" font-family="system-ui, sans-serif">${lbl}</text></g>`;
+        return `<g><rect class="spec-svg-node is-${node.shape}" x="${x}" y="${y}" width="${boxW}" height="${boxH}" rx="${rx}" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/><text class="spec-svg-node-text" x="${cx}" y="${cy + 4}" text-anchor="middle" fill="var(--text-main, #f3f1ea)" font-size="10.5" font-weight="700" font-family="system-ui, sans-serif">${lbl}</text></g>`;
       }).join('');
 
       return `<svg class="spec-diagram-svg" viewBox="0 0 ${maxW} ${maxH}" xmlns="http://www.w3.org/2000/svg">
@@ -527,9 +538,9 @@
         const cx = padX + 45 + idx * colW;
         xPos.set(p.id, cx);
         return `
-          <line x1="${cx}" y1="${topY + headH}" x2="${cx}" y2="${height - 10}" stroke="#334155" stroke-width="1.2" stroke-dasharray="4 3"/>
-          <rect x="${cx - 44}" y="${topY}" width="88" height="${headH}" rx="6" fill="#1b1a23" stroke="#2dd4bf" stroke-width="1.3"/>
-          <text x="${cx}" y="${topY + 17}" text-anchor="middle" fill="#f3f1ea" font-size="10.5" font-weight="700">${SpecEngine.escapeXml(p.label.slice(0, 12))}</text>
+          <line class="spec-svg-lifeline" x1="${cx}" y1="${topY + headH}" x2="${cx}" y2="${height - 10}" stroke="var(--border-strong, #334155)" stroke-width="1.2" stroke-dasharray="4 3"/>
+          <rect class="spec-svg-actor" x="${cx - 44}" y="${topY}" width="88" height="${headH}" rx="6" fill="var(--bg-card, #1b1a23)" stroke="var(--accent-teal, #2dd4bf)" stroke-width="1.3"/>
+          <text class="spec-svg-actor-text" x="${cx}" y="${topY + 17}" text-anchor="middle" fill="var(--text-main, #f3f1ea)" font-size="10.5" font-weight="700">${SpecEngine.escapeXml(p.label.slice(0, 12))}</text>
         `;
       }).join('');
 
@@ -543,7 +554,7 @@
         const midX = (x1 + x2) / 2;
         return `
           <line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="${stroke}" stroke-width="1.6"${dash} marker-end="${marker}"/>
-          <text x="${midX}" y="${y - 5}" text-anchor="middle" fill="#e2e8f0" font-size="9.5" font-family="monospace">${SpecEngine.escapeXml(m.text.slice(0, 26))}</text>
+          <text class="spec-svg-msg-text" x="${midX}" y="${y - 5}" text-anchor="middle" fill="var(--text-main, #e2e8f0)" font-size="9.5" font-family="monospace">${SpecEngine.escapeXml(m.text.slice(0, 26))}</text>
         `;
       }).join('');
 

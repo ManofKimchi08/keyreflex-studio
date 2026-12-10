@@ -5,7 +5,19 @@ class SoundEngine {
   constructor() {
     this.ctx = null;
     this.enabled = true;
-    this.profile = 'thock'; // 'thock' (무접점/도각), 'clicky' (청축), 'soft' (소프트)
+    this.profile = 'thock'; // 'thock' (무접점/도각), 'tactile' (갈축), 'linear' (적축), 'clicky' (청축)
+  }
+
+  _bindCleanup(osc, ...nodes) {
+    if (!osc) return;
+    osc.onended = () => {
+      try { osc.disconnect(); } catch (_) { /* ignore */ }
+      nodes.forEach((n) => {
+        if (n) {
+          try { n.disconnect(); } catch (_) { /* ignore */ }
+        }
+      });
+    };
   }
 
   init() {
@@ -40,6 +52,7 @@ class SoundEngine {
 
       osc.connect(gain);
       gain.connect(this.ctx.destination);
+      this._bindCleanup(osc, gain);
       osc.start(now);
       osc.stop(now + 0.12);
       return;
@@ -60,6 +73,7 @@ class SoundEngine {
 
       osc.connect(gain);
       gain.connect(this.ctx.destination);
+      this._bindCleanup(osc, gain);
       osc.start(now);
       osc.stop(now + 0.06);
     } else if (this.profile === 'tactile') {
@@ -74,6 +88,7 @@ class SoundEngine {
       bumpGain.gain.exponentialRampToValueAtTime(0.001, now + 0.015);
       bumpOsc.connect(bumpGain);
       bumpGain.connect(this.ctx.destination);
+      this._bindCleanup(bumpOsc, bumpGain);
       bumpOsc.start(now);
       bumpOsc.stop(now + 0.016);
 
@@ -87,6 +102,7 @@ class SoundEngine {
       bodyGain.gain.exponentialRampToValueAtTime(0.001, now + 0.052);
       bodyOsc.connect(bodyGain);
       bodyGain.connect(this.ctx.destination);
+      this._bindCleanup(bodyOsc, bodyGain);
       bodyOsc.start(now + 0.008);
       bodyOsc.stop(now + 0.055);
     } else if (this.profile === 'linear') {
@@ -109,6 +125,7 @@ class SoundEngine {
       osc.connect(filter);
       filter.connect(gain);
       gain.connect(this.ctx.destination);
+      this._bindCleanup(osc, filter, gain);
       osc.start(now);
       osc.stop(now + 0.054);
     } else if (this.profile === 'clicky') {
@@ -124,6 +141,7 @@ class SoundEngine {
 
       osc.connect(gain);
       gain.connect(this.ctx.destination);
+      this._bindCleanup(osc, gain);
       osc.start(now);
       osc.stop(now + 0.04);
     }
@@ -146,6 +164,7 @@ class SoundEngine {
 
     osc.connect(gain);
     gain.connect(this.ctx.destination);
+    this._bindCleanup(osc, gain);
     osc.start(now);
     osc.stop(now + 0.08);
   }
@@ -166,6 +185,7 @@ class SoundEngine {
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
       osc.connect(gain);
       gain.connect(this.ctx.destination);
+      this._bindCleanup(osc, gain);
       osc.start(now);
       osc.stop(now + 0.23);
     });

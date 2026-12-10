@@ -8,13 +8,43 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Live Web App](https://img.shields.io/badge/Live%20Web-GitHub%20Pages-14b8a6?logo=githubpages)](https://manofkimchi08.github.io/keyreflex-studio/)
 [![Platform](https://img.shields.io/badge/Platform-Web%20%7C%20Windows-success.svg)](#)
-[![Version](https://img.shields.io/badge/Release-v1.6.0-informational.svg)](https://github.com/ManofKimchi08/keyreflex-studio/releases)
+[![Version](https://img.shields.io/badge/Release-v2.1.0-informational.svg)](https://github.com/ManofKimchi08/keyreflex-studio/releases)
 [![UI Theme](https://img.shields.io/badge/Design-Tactile%20Mech%20Studio-f97316.svg)](#)
 [![Pure Vanilla](https://img.shields.io/badge/Tech-HTML5%20%7C%20SVG%20%7C%20Pyodide%20WASM-orange.svg)](#)
 
 ### 👉 [🌐 웹 브라우저에서 바로 실행하기 — KeyReflex Studio Live](https://manofkimchi08.github.io/keyreflex-studio/)
 
-<img src="docs/images/codelab_clean_v160.png" alt="KeyReflex Studio v1.6.0 CodeLab 화면" width="950" />
+<img src="docs/images/v210_decluttered_dark_codelab.png" alt="KeyReflex Studio v2.1.0 CodeLab 화면" width="950" />
+
+</div>
+
+---
+
+## ✨ v2.1.0 주요 신기능 (화면 정돈 UX · 5분할 CSS 디자인 시스템 · 스니펫 160선 · 실무 180코스)
+
+- **✨ 화면 정돈 5대 UX 개선 & 스포트라이트 가상 키보드**:
+  - **스포트라이트 키보드 기본값**: 평상시 무지개 구역 컬러·하단 범례를 숨기고 다음 목표 키 1개만 강조합니다(`설정`에서 손가락 구역 컬러 언제든 토글 가능).
+  - **상단 CodeLab 코스 피커 (`‹` / `›`) & 1줄 패널**: 상단 헤더에서 코스 선택 모달(`Ctrl+K`)을 바로 열고 이전/다음 문제로 이동하며, 우측 패널 제목·티어·복잡도를 1줄로 압축했습니다.
+  - **3열 풀폭 코스 브라우저 & 슬림 설정 시트**: 모달 우측 중복 설정 도크를 제거해 3열 풀폭 코스 탐색을 제공하고, 우측 상단 슬림 설정 팝오버 및 스테이지 상단 인라인 모드/범위 바(`.clean-stage-bar`)로 조작을 단순화했습니다.
+  - **슬라이드 오버 사이드바 (`Ctrl+B`) & 듀얼 테마**: 화면 위를 덮는 사이드바와 **스튜디오 다크 / 웜 라이트** 듀얼 테마를 4-Way로 즉시 전환합니다.
+- **🧱 번들러 없는 5분할 CSS 모듈 & 3계층 토큰 (`css/*.css`)**:
+  - 단일 `styles.css`를 [`tokens.css`](css/tokens.css), [`primitives.css`](css/primitives.css), [`shell.css`](css/shell.css), [`practice.css`](css/practice.css), [`codelab.css`](css/codelab.css) 5개 모듈로 분리했습니다.
+- **⌨️ 한 줄 실무 코드·CLI 160선 (`practice_snippets`) & 실무 CodeLab 180코스 (`140 → 180레슨`)**:
+  - **한 줄 코드·CLI 160선**: `Git·Docker·CLI(36)` · `TS·React·JS(40)` · `Python·AI(36)` · `SQL·Rust·Go(48)` 원라이너 타건(영문 자동 고정·복귀 시 한/영 복원).
+  - **실무 팩 +40코스 ([`js/curriculumPracticalPack.js`](js/curriculumPracticalPack.js))**: `JavaScript 58` · `Python 52` · `C99 44` · `Spec/SVG 26` (`초급 59 · 중급 73 · 고급 48`, 6대 트랙 **180/180** 전수 런타임 통과).
+- **🛡️ 코드 리뷰 보안 · 성능 · 접근성 하드닝**: JS 브레이스리스 무한루프 가드, C99 65KB 메모리 경계 `Segmentation Fault`, Spec ReDoS 차단, HandRenderer 유휴 DOM 쓰기 0회, Web Audio 정리, 모달 포커스 트랩 적용.
+
+<div align="center">
+
+| 🌙 스튜디오 다크 · CodeLab 180코스 | ☀️ 웜 라이트 · CodeLab 180코스 |
+| :---: | :---: |
+| <img src="docs/images/v210_decluttered_dark_codelab.png" alt="스튜디오 다크 CodeLab v2.1.0 화면" width="460" /> | <img src="docs/images/v210_decluttered_light_codelab.png" alt="웜 라이트 CodeLab v2.1.0 화면" width="460" /> |
+| 스포트라이트 키보드 · 상단 코스 피커 · 1줄 통합 우측 패널 헤더 | 웜 라이트 테마(알루미늄 키보드 섀시 · 고대비 키캡/SVG 다이어그램) |
+
+| ⚡ 한 줄 실무 코드·CLI 160선 (`practice_snippets`) | 📚 3열 풀폭 180코스 브라우저 (`Ctrl+K`) |
+| :---: | :---: |
+| <img src="docs/images/v210_snippets_practice.png" alt="한 줄 코드 CLI 160선 화면" width="460" /> | <img src="docs/images/v210_course_browser_180.png" alt="3열 180코스 브라우저 화면" width="460" /> |
+| 인라인 모드·카테고리 칩 · 영문 자동 전환 · 기호 순발력 훈련 | 중복 도크 제거 · 상단 가로 스코프 탭 · 3열 풀폭 코스 카드 그리드 |
 
 </div>
 
@@ -89,8 +119,8 @@
 
 ---
 
-### 3. 💻 KeyReflex CodeLab: 4대 언어(JavaScript, Python, C99, Spec/DSL) 실시간 실행 · 140코스 스튜디오
-단순한 텍스트 입력을 넘어 **실제 동작하는 프로그래밍 언어·시스템 설계 스펙의 구문 감각, 140개 실전 알고리즘/실무 문제, 그리고 브라우저 내 즉시 실행 및 테스트 케이스 자동 채점**을 하나로 통합한 인터랙티브 코드 훈련 환경입니다.
+### 3. 💻 KeyReflex CodeLab: 4대 언어(JavaScript, Python, C99, Spec/DSL) 실시간 실행 · 180코스 스튜디오
+단순한 텍스트 입력을 넘어 **실제 동작하는 프로그래밍 언어·시스템 설계 스펙의 구문 감각, 180개 실전 알고리즘/실무 문제, 그리고 브라우저 내 즉시 실행 및 테스트 케이스 자동 채점**을 하나로 통합한 인터랙티브 코드 훈련 환경입니다.
 
 <div align="center">
 <img src="docs/images/codelab_main.png" alt="KeyReflex CodeLab 실행 화면" width="950" />
@@ -111,9 +141,9 @@
 - **오프라인 시맨틱 구문 강조 & 확장 스플릿 에디터 (`v1.4.0`)**:
   - **🎨 전 모드 구문 강조 (Semantic Highlighting)**: 외부 CDN 없이 동작하는 자체 토크나이저로 Flow(미타건 반투명 · 완료 고대비), Skeleton, Sandbox(실시간 백드롭 동기화), 라인별 해설, F1 모달 전체에 키워드·타입·함수·문자열 컬러 적용
   - **📐 드래그 스플릿 리사이저 & 1-Line OLED 바**: 에디터/해설 비율을 자유롭게 드래그 조절(더블클릭 58% 초기화 · `localStorage` 영구 저장), 슬림 OLED 텔레메트리 바로 에디터 가용 높이 확대(한 화면 내 키보드 동시 표시), 우측 문제 개요 + 테스트 + 콘솔 + 취약 기호 동시 가시성 및 접기 토글 지원
-- **6대 트랙 · 3단계 난이도 · 140개 체계적 실전 커리큘럼 (총 140개 실습 문제: JS 46 · Python 42 · C 34 · Spec 18)**:
-  - **난이도**: 초급(**49**) · 중급(**53**) · 고급(**38**) — 기초 문법부터 분산 캐시·일관된 해싱·CQRS/멀티에이전트 아키텍처까지 단계별 확장
-  - **6개 트랙**: 알고리즘(**60**) · 아키텍처(**15**) · 시스템 설계(**15**) · 리팩토링(**15**) · AI 엔지니어링(**17**) · 스펙·다이어그램(**18**)
+- **6대 트랙 · 3단계 난이도 · 180개 체계적 실전 커리큘럼 (총 180개 실습 문제: JS 58 · Python 52 · C 44 · Spec 26)**:
+  - **난이도**: 초급(**59**) · 중급(**73**) · 고급(**48**) — 기초 문법부터 분산 캐시·일관된 해싱·CQRS/멀티에이전트·프로토콜 파서·시스템 설계까지 단계별 확장
+  - **6개 트랙**: 알고리즘(**66**) · 스펙·다이어그램(**26**) · AI·RAG(**25**) · 시스템 설계(**23**) · 설계·아키텍처(**22**) · 리팩토링(**18**)
   - **4대 실습 모드**: 전체 타건(`Flow`) · 빈칸 인출(`Skeleton`) · 자유 수정(`Sandbox`) · AI 코드 리뷰(`Audit` — 결함 코드 디버깅)
 - **💡 라인별 코드 상세 해설 & 핵심 원리 (Deep-Dive Explanation)**:
   - **라인별 정밀 분석**: 코드의 각 줄이 수행하는 역할, 문법적 의미, 함수 반환값 해설 제공
@@ -152,7 +182,8 @@
 
 | 단축키 / 컨트롤 | 적용 영역 | 동작 설명 |
 | :---: | :---: | :--- |
-| **`Ctrl + K`** | 전역 스튜디오 | 통합 메뉴(모드/140코스/설정) 열기·닫기 및 실시간 검색 포커스 |
+| **`Ctrl + B`** | 전역 스튜디오 | 화면 위 슬라이드 오버 워크벤치 사이드바 열기·접기 |
+| **`Ctrl + K`** | 전역 스튜디오 | 통합 메뉴(모드/180코스/설정) 열기·닫기 및 실시간 검색 포커스 |
 | **`Ctrl + ,`** | 전역 스튜디오 | 통합 메뉴 내 상세 설정 탭 즉시 열기 |
 | **`Ctrl + I`** | 전역 스튜디오 | 상단 통합 텔레메트리 시트(5대 KPI + 10지 바) 접기/펼치기 |
 | **`Ctrl + Enter`** | CodeLab 전체 | 현재 코드 실행 및 테스트 케이스 전체 채점 |
@@ -165,14 +196,15 @@
 
 ---
 
-### 4. 🎯 체계적인 7가지 연습 모드
+### 4. 🎯 체계적인 8가지 연습 모드
 1. **⚡ 순발력 측정 (5회)**: 무작위 점등 키를 가장 빠른 반응속도로 타건하는 정밀 리플렉스 테스트.
 2. **🔥 30초 연속 리플렉스**: 30초 동안 콤보를 유지하며 최고 반응속도와 정타율을 측정하는 챌린지.
 3. **🔧 키보드 HW 반응 측정**: 스위치 작동점 및 소프트웨어 인풋 랙을 심층 분석하는 하드웨어 벤치마크.
 4. **🎯 자리 연습**: 홈 로우(기본자리), 윗자리(상단열), 아랫자리(하단열), 소지·약지 집중 훈련 선택 연습.
 5. **📝 낱말 연습**: 개발자 필수 영단어, 일상 빈출 영단어 등 테마별 단어 타자 연습.
 6. **📜 짧은 글 연습**: 소나기, 메밀꽃 필 무렵, 윤동주 시 등 한국 대표 문학 명작 타이핑.
-7. **💻 코드 연습 (CodeLab)**: JavaScript, Python, C 3대 언어 알고리즘 템플릿 실시간 타자(Flow / 빈칸 Skeleton / 자유 수정 Sandbox) 및 자동 채점.
+7. **⌨️ 한 줄 코드·CLI (160선)**: `Git·Docker·CLI`, `TS·React·JS`, `Python·AI`, `SQL·Rust·Go` 실전 원라이너 기호 순발력 연습.
+8. **💻 코드 연습 (CodeLab)**: JavaScript, Python, C99, Spec/DSL 180코스 실시간 타자(`Flow` / `빈칸` / `자유` / `AI 리뷰`) 및 자동 채점.
 
 ---
 
@@ -218,25 +250,32 @@
 keyreflex-studio/
 ├── .nojekyll                      # GitHub Pages 정적 자산 고속 서빙 설정
 ├── docs/
+│   ├── RELEASE_v2.1.0.md          # v2.1.0 릴리즈 노트 & 정돈 UX 스크린샷 문서
 │   ├── RELEASE_v1.6.0.md          # v1.6.0 릴리즈 노트 & 스크린샷 문서
 │   ├── RELEASE_v1.5.0.md          # v1.5.0 릴리즈 노트 & 스크린샷 문서
 │   ├── RELEASE_v1.4.0.md          # v1.4.0 릴리즈 노트
 │   └── images/                    # README 및 릴리즈 문서용 고해상도 스크린샷
+├── css/
+│   ├── tokens.css                 # 3계층 시맨틱 디자인 토큰 (스튜디오 다크 / 웜 라이트)
+│   ├── primitives.css             # 기본 리셋 & 공용 UI 프리미티브 (.ui-btn, .ui-seg, .ui-badge)
+│   ├── shell.css                  # 상단 헤더, 코스 피커, 슬림 설정, 사이드바, 3열 코스 모달
+│   ├── practice.css               # 스테이지 인라인 바, 스니펫 모드, 스포트라이트 키보드 스타일
+│   └── codelab.css                # 3구역 CodeLab 툴바, 스플릿 에디터, 구문 강조 & 언더라인 탭
 ├── js/
-│   ├── app.js                     # 핵심 훈련 모드 상태 머신, 통합 메뉴, 텔레메트리 시트 & 라인 동기화
-│   ├── data.js                    # ANSI 쿼티 & 두벌식 키보드 레이아웃, 한글 자모 데이터셋
-│   ├── handRenderer.js            # 3D 이중사출 PBT 키캡 SVG & 축 가중치 기반 2D 손 IK 렌더러
+│   ├── app.js                     # 핵심 훈련 모드 상태 머신, 코스 피커, 스니펫 & 라인 동기화
+│   ├── data.js                    # ANSI/두벌식 레이아웃, 자모 데이터 & 한 줄 코드·CLI 160선
+│   ├── handRenderer.js            # 3D 이중사출 PBT 키캡(다크/웜라이트) & 2D 손 IK 렌더러
 │   ├── sound.js                   # Web Audio API 기반 기계식/무접점 타건 합성음 엔진
 │   ├── codeCurriculum.js          # 기본 알고리즘 커리큘럼 (JS, Python, C)
 │   ├── codeCurriculumExtras.js    # AI 시대 6대 트랙 · 기본 64레슨 확장 & ADR/Audit 데이터
 │   ├── curriculumBeginnerPack.js  # 자체 제작 초급 모듈 팩 (+30레슨)
 │   ├── curriculumIntermediatePack.js # 자체 제작 중급 모듈 팩 (+22레슨)
 │   ├── curriculumAdvancedPack.js  # 자체 제작 고급 모듈 팩 (+24레슨)
+│   ├── curriculumPracticalPack.js # 자체 제작 실무·프로토콜·시스템 설계 팩 (+40레슨)
 │   ├── specEngine.js              # 실시간 Mermaid → SVG 다이어그램 렌더러 & JSON 스키마 검증기
 │   └── codeRunner.js              # 인브라우저 4언어(JS, Pyodide WASM, C99, Spec) 실행 샌드박스
-├── index.html                     # 메인 인터페이스 (Tactile Mech Studio & 통합 메뉴/텔레메트리 UI)
-├── styles.css                     # Tactile Mech Studio · 리사이즈 시트 · 다크 스크롤 스타일시트
-├── KeyReflex-Studio.exe           # 원클릭 무설치 단일 독립 데스크톱 실행 파일 (v1.6.0)
+├── index.html                     # 메인 인터페이스 (정돈 UI v2.1 & 5분할 CSS 로드)
+├── KeyReflex-Studio.exe           # 원클릭 무설치 단일 독립 데스크톱 실행 파일 (v2.1.0 · 18리소스)
 ├── LICENSE                        # MIT 라이선스
 └── README.md                      # 종합 프로젝트 문서
 ```
@@ -253,6 +292,12 @@ keyreflex-studio/
 ---
 
 ## 📋 업데이트 히스토리 (Changelog)
+
+### `v2.1.0` — 화면 정돈 UX 리팩토링 · 5분할 CSS 모듈 · 스니펫 160선 · 실무 CodeLab 180코스
+- **✨ 화면 정돈 5대 UX 개선 & 슬라이드 사이드바(`Ctrl+B`) / 웜 라이트 테마**: 스포트라이트 3D 가상 키보드 기본값(구역 컬러·범례 기본 숨김), 상단 CodeLab 코스 피커 & `‹`/`›` 이동, 3열 풀폭 180코스 브라우저(`Ctrl+K`), 우측 상단 슬림 설정 시트, 인라인 연습 모드/범위 바(`.clean-stage-bar`), 장식 이모지 제거 & 1줄 패널 헤더·언더라인 탭 적용.
+- **🧱 5분할 CSS 디자인 시스템 (`css/*.css`)**: `tokens.css`, `primitives.css`, `shell.css`, `practice.css`, `codelab.css`로 모듈화 및 3계층 시맨틱 토큰/UI 프리미티브 정립.
+- **⌨️ 한 줄 실무 코드·CLI 160선 & 실무 CodeLab +40코스(`140 → 180`)**: `practice_snippets` 모드(`Git·Docker·CLI`, `TS·React·JS`, `Python·AI`, `SQL·Rust·Go`)와 `curriculumPracticalPack.js`(+40코스: JS 58 · Python 52 · C99 44 · Spec 26) 추가 및 **180/180** 전수 E2E 통과.
+- **🛡️ 코드 리뷰 보안·성능 하드닝 & `v2.1.0` 빌드**: JS/C99/SpecEngine 샌드박스 안전성, rAF 유휴 0회 DOM 쓰기, 모달 포커스 트랩 강화 및 [`KeyReflex-Studio.exe`](KeyReflex-Studio.exe) `v2.1.0` 재빌드.
 
 ### `v1.6.0` — 140코스 CodeLab 확장 · 상단 리사이즈 텔레메트리 · 통합 메뉴 정리
 - **📚 CodeLab 140코스 확장 및 전수 검증**: 자체 제작 3대 모듈 팩(`curriculumBeginnerPack.js` +30, `curriculumIntermediatePack.js` +22, `curriculumAdvancedPack.js` +24) 및 기존 커리큘럼 균형화로 총 **140레슨**(`JS 46 · Python 42 · C 34 · Spec 18`, `초급 49 · 중급 53 · 고급 38`, 6대 트랙) 구축, 전 문항 정답·버그 코드·스켈레톤·라인해설·복잡도·엣지 케이스 140/140 통과.

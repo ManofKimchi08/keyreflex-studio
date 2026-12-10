@@ -13,11 +13,12 @@ class KeyboardHandRenderer {
     this.svg = svgElement;
     this.NS = 'http://www.w3.org/2000/svg';
 
-    // 기본 설정 상태
+    // 기본 설정 상태 (스포트라이트 목표 키 집중을 위해 구역 컬러 기본 OFF)
     this.lang = 'ko';
-    this.showFingerZoneColors = true;
+    this.showFingerZoneColors = false;
     this.handOpacity = 0.72;
     this.heatmapMode = false;
+    this.theme = 'dark';
 
     // 키 레이아웃 상수 (viewBox: 0 0 980 445)
     this.UNIT = 58;
@@ -33,9 +34,12 @@ class KeyboardHandRenderer {
     this.keyElements = {};
     this.fingerStates = {};
     this.activeTargetCodes = new Set();
+    this._handsDirty = true;
+    this._wasHidden = false;
 
     this.initLayout();
     this.initHands();
+    this.setShowZoneColors(this.showFingerZoneColors);
     this.startAnimationLoop();
   }
 
@@ -47,17 +51,17 @@ class KeyboardHandRenderer {
 
     const defs = document.createElementNS(this.NS, 'defs');
     defs.innerHTML = `
-      <!-- Option B: 아노다이징 웜 차콜 알루미늄 섀시 그라데이션 -->
+      <!-- Option B / Workbench Graphite: 아노다이징 섀시 그라데이션 -->
       <linearGradient id="boardBgGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-        <stop offset="0%" stop-color="#292732" />
-        <stop offset="50%" stop-color="#1E1D25" />
-        <stop offset="100%" stop-color="#141319" />
+        <stop offset="0%" stop-color="#252a3a" />
+        <stop offset="50%" stop-color="#1a1e2b" />
+        <stop offset="100%" stop-color="#12151f" />
       </linearGradient>
 
-      <!-- 리세스 스위치 플레이트 (딥 매트 블랙) -->
+      <!-- 리세스 스위치 플레이트 (딥 그래파이트) -->
       <linearGradient id="plateRecessGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-        <stop offset="0%" stop-color="#0E0D12" />
-        <stop offset="100%" stop-color="#141319" />
+        <stop offset="0%" stop-color="#0c0f17" />
+        <stop offset="100%" stop-color="#121622" />
       </linearGradient>
 
       <!-- 3D 이중사출 Alpha / Space 키캡 상단 표면 (웜 오프화이트 PBT) -->
@@ -72,16 +76,16 @@ class KeyboardHandRenderer {
         <stop offset="100%" stop-color="#877F72" />
       </linearGradient>
 
-      <!-- 3D 이중사출 Modifier 키캡 상단 표면 (다크 슬레이트 차콜) -->
+      <!-- 3D 이중사출 Modifier 키캡 상단 표면 (워크벤치 슬레이트) -->
       <linearGradient id="keyCapModGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-        <stop offset="0%" stop-color="#454252" />
-        <stop offset="100%" stop-color="#2E2C38" />
+        <stop offset="0%" stop-color="#3e455c" />
+        <stop offset="100%" stop-color="#292e40" />
       </linearGradient>
 
       <!-- 3D Modifier 키캡 하단 베벨 스커트 -->
       <linearGradient id="keySkirtModGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-        <stop offset="0%" stop-color="#24222D" />
-        <stop offset="100%" stop-color="#15141B" />
+        <stop offset="0%" stop-color="#202433" />
+        <stop offset="100%" stop-color="#131620" />
       </linearGradient>
 
       <!-- 3D 포인트 Accent Enter 키캡 (시그니처 앰버 오렌지) -->
@@ -129,9 +133,10 @@ class KeyboardHandRenderer {
     frame.setAttribute('height', '344');
     frame.setAttribute('rx', '16');
     frame.setAttribute('fill', 'url(#boardBgGrad)');
-    frame.setAttribute('stroke', '#3C3847');
+    frame.setAttribute('stroke', '#2c334a');
     frame.setAttribute('stroke-width', '2');
     this.svg.appendChild(frame);
+    this.frameRect = frame;
 
     // 내부 리세스 스위치 플레이트
     const plate = document.createElementNS(this.NS, 'rect');
@@ -141,20 +146,23 @@ class KeyboardHandRenderer {
     plate.setAttribute('height', '326');
     plate.setAttribute('rx', '10');
     plate.setAttribute('fill', 'url(#plateRecessGrad)');
-    plate.setAttribute('stroke', '#25232E');
+    plate.setAttribute('stroke', '#1e2433');
     plate.setAttribute('stroke-width', '1');
     this.svg.appendChild(plate);
+    this.plateRect = plate;
 
     // 코너 CNC 육각 나사 디테일
+    this.screwEls = [];
     [[16, 12], [964, 12], [16, 344], [964, 344]].forEach(([sx, sy]) => {
       const screw = document.createElementNS(this.NS, 'circle');
       screw.setAttribute('cx', String(sx));
       screw.setAttribute('cy', String(sy));
       screw.setAttribute('r', '2.5');
-      screw.setAttribute('fill', '#22202A');
-      screw.setAttribute('stroke', '#4A4658');
+      screw.setAttribute('fill', '#1a1e2b');
+      screw.setAttribute('stroke', '#3b4259');
       screw.setAttribute('stroke-width', '0.9');
       this.svg.appendChild(screw);
+      this.screwEls.push(screw);
     });
 
     // 키보드 레이어
@@ -278,6 +286,7 @@ class KeyboardHandRenderer {
         this.keyElements[key.code] = {
           data: key,
           group: g,
+          skirt: skirt,
           cap: rect,
           zoneTint: zoneTint,
           mainLabel: mainLabel,
@@ -590,20 +599,55 @@ class KeyboardHandRenderer {
   }
 
   /**
-   * 애니메이션 렌더 루프 (60fps)
+   * 애니메이션 렌더 루프 (유휴/숨김 시 DOM 쓰기 스킵)
    */
   startAnimationLoop() {
     const loop = () => {
-      // 1. 손가락 좌표 물리 보간 (Eased IK)
+      const isHidden = (typeof document !== 'undefined') && (
+        document.hidden ||
+        (document.body && (
+          document.body.classList.contains('codelab-kbd-hidden') ||
+          document.body.classList.contains('general-kbd-hidden')
+        ))
+      );
+
+      if (isHidden) {
+        this._wasHidden = true;
+        requestAnimationFrame(loop);
+        return;
+      }
+      if (this._wasHidden) {
+        this._wasHidden = false;
+        this._handsDirty = true;
+      }
+
+      // 1. 손가락 좌표 물리 보간 (Eased IK) + 변위 감지
+      let hasMotion = false;
       Object.keys(this.fingerStates).forEach((fId) => {
         const f = this.fingerStates[fId];
-        f.curX += (f.targetX - f.curX) * 0.25;
-        f.curY += (f.targetY - f.curY) * 0.25;
+        const dx = f.targetX - f.curX;
+        const dy = f.targetY - f.curY;
+        if (Math.abs(dx) > 0.04 || Math.abs(dy) > 0.04) {
+          f.curX += dx * 0.25;
+          f.curY += dy * 0.25;
+          hasMotion = true;
+        } else if (dx !== 0 || dy !== 0) {
+          f.curX = f.targetX;
+          f.curY = f.targetY;
+          hasMotion = true;
+        }
 
         if (f.pressOffset > 0) {
           f.pressOffset = Math.max(0, f.pressOffset - 0.16);
+          hasMotion = true;
         }
       });
+
+      if (!hasMotion && !this._handsDirty) {
+        requestAnimationFrame(loop);
+        return;
+      }
+      this._handsDirty = false;
 
       // 2. 캐노니컬 양손 실루엣 갱신 (453.0 기준 완전 대칭)
       this.leftHandPath.setAttribute('d', this.computeHandD(false));
@@ -731,6 +775,7 @@ class KeyboardHandRenderer {
         f.targetX = targetPos.x;
         f.targetY = targetPos.y;
       }
+      this._handsDirty = true;
     }
   }
 
@@ -754,6 +799,7 @@ class KeyboardHandRenderer {
       f.targetX = f.homeX;
       f.targetY = f.homeY;
     });
+    this._handsDirty = true;
   }
 
   /**
@@ -772,6 +818,7 @@ class KeyboardHandRenderer {
 
     if (fState) {
       fState.pressOffset = 1.0;
+      this._handsDirty = true;
     }
 
     clearTimeout(keyEl._pressTimer);
@@ -868,10 +915,10 @@ class KeyboardHandRenderer {
   }
 
   /**
-   * 히트맵 모드 전환
+   * 히트맵 상태 명시적 설정
    */
-  renderHeatmap(keyStats) {
-    this.heatmapMode = !this.heatmapMode;
+  setHeatmap(enabled, keyStats = {}) {
+    this.heatmapMode = Boolean(enabled);
     Object.values(this.keyElements).forEach((keyEl) => {
       const { data, group, zoneTint, metricLabel } = keyEl;
       if (!this.heatmapMode) {
@@ -904,6 +951,113 @@ class KeyboardHandRenderer {
       }
     });
     return this.heatmapMode;
+  }
+
+  /**
+   * 히트맵 모드 토글 (하위 호환 래퍼)
+   */
+  renderHeatmap(keyStats = {}) {
+    return this.setHeatmap(!this.heatmapMode, keyStats);
+  }
+
+  /**
+   * SVG 키보드 및 2D 손 일러스트 테마 전환 ('dark' | 'light')
+   */
+  setTheme(theme) {
+    this.theme = theme === 'light' ? 'light' : 'dark';
+    this._handsDirty = true;
+    this.applyThemeToSvg();
+  }
+
+  applyThemeToSvg() {
+    if (!this.svg) return;
+    const isLight = this.theme === 'light';
+    const setGrad = (id, stops) => {
+      const g = this.svg.querySelector(`#${id}`);
+      if (!g) return;
+      const children = g.querySelectorAll('stop');
+      stops.forEach((st, idx) => {
+        if (!children[idx]) return;
+        children[idx].setAttribute('stop-color', st[0]);
+        if (st[1] !== undefined) children[idx].setAttribute('stop-opacity', String(st[1]));
+      });
+    };
+
+    if (isLight) {
+      setGrad('boardBgGrad', [['#EAE5DB'], ['#DFD9CC'], ['#CFC7B8']]);
+      setGrad('plateRecessGrad', [['#C2BBA9'], ['#CCC5B5']]);
+      setGrad('keyCapAlphaGrad', [['#FFFFFF'], ['#F4F0E8']]);
+      setGrad('keySkirtAlphaGrad', [['#D5CFC3'], ['#BDB6A8']]);
+      setGrad('keyCapModGrad', [['#DDD6CA'], ['#CDC5B6']]);
+      setGrad('keySkirtModGrad', [['#B3AB9C'], ['#9A9283']]);
+      setGrad('keyCapAccentGrad', [['#F97316'], ['#EA580C']]);
+      setGrad('keySkirtAccentGrad', [['#C2410C'], ['#9A3412']]);
+      setGrad('refHandFill', [['#334155', 0.22], ['#475569', 0.19], ['#1E293B', 0.16]]);
+      if (this.frameRect) this.frameRect.setAttribute('stroke', '#B8B0A0');
+      if (this.plateRect) this.plateRect.setAttribute('stroke', '#AEA696');
+      (this.screwEls || []).forEach((s) => {
+        s.setAttribute('fill', '#BEB7A8');
+        s.setAttribute('stroke', '#91897A');
+      });
+      if (this.leftHandPath) {
+        this.leftHandPath.setAttribute('stroke', '#334155');
+        this.leftHandPath.setAttribute('stroke-width', '1.6');
+      }
+      if (this.rightHandPath) {
+        this.rightHandPath.setAttribute('stroke', '#334155');
+        this.rightHandPath.setAttribute('stroke-width', '1.6');
+      }
+    } else {
+      setGrad('boardBgGrad', [['#252a3a'], ['#1a1e2b'], ['#12151f']]);
+      setGrad('plateRecessGrad', [['#0c0f17'], ['#121622']]);
+      setGrad('keyCapAlphaGrad', [['#F0ECE3'], ['#DCD6C8']]);
+      setGrad('keySkirtAlphaGrad', [['#B0A899'], ['#877F72']]);
+      setGrad('keyCapModGrad', [['#3e455c'], ['#292e40']]);
+      setGrad('keySkirtModGrad', [['#202433'], ['#131620']]);
+      setGrad('keyCapAccentGrad', [['#FB923C'], ['#EA580C']]);
+      setGrad('keySkirtAccentGrad', [['#B43D09'], ['#7C2D12']]);
+      setGrad('refHandFill', [['#FFFDF9', 0.95], ['#F7F3EA', 0.90], ['#EDE7DA', 0.84]]);
+      if (this.frameRect) this.frameRect.setAttribute('stroke', '#2c334a');
+      if (this.plateRect) this.plateRect.setAttribute('stroke', '#1e2433');
+      (this.screwEls || []).forEach((s) => {
+        s.setAttribute('fill', '#1a1e2b');
+        s.setAttribute('stroke', '#3b4259');
+      });
+      if (this.leftHandPath) {
+        this.leftHandPath.setAttribute('stroke', '#0f172a');
+        this.leftHandPath.setAttribute('stroke-width', '1.8');
+      }
+      if (this.rightHandPath) {
+        this.rightHandPath.setAttribute('stroke', '#0f172a');
+        this.rightHandPath.setAttribute('stroke-width', '1.8');
+      }
+    }
+
+    Object.values(this.keyElements).forEach((keyEl) => {
+      const { skirt, cap, mainLabel, subLabel, metricLabel, isDarkMod, isAccent, data } = keyEl;
+      if (isLight) {
+        if (skirt) skirt.setAttribute('stroke', isAccent ? '#7C2D12' : (isDarkMod ? '#9E9687' : '#ADA698'));
+        if (cap) {
+          cap.setAttribute('stroke', isAccent ? '#FDBA74' : (isDarkMod ? '#B8B0A2' : '#FFFFFF'));
+          cap.setAttribute('stroke-opacity', isDarkMod ? '0.65' : '0.9');
+        }
+        if (mainLabel) mainLabel.setAttribute('fill', isAccent ? '#FFFFFF' : '#18181B');
+        if (subLabel) subLabel.setAttribute('fill', isAccent ? '#FFEDD5' : '#57534E');
+        if (metricLabel) metricLabel.setAttribute('fill', isAccent ? '#FFFFFF' : '#0F766E');
+      } else {
+        if (skirt) skirt.setAttribute('stroke', isDarkMod ? '#111015' : (isAccent ? '#68210B' : '#6F685D'));
+        if (cap) {
+          cap.setAttribute('stroke', isAccent ? '#FDBA74' : (isDarkMod ? '#4c546e' : '#FAF7F0'));
+          cap.setAttribute('stroke-opacity', isDarkMod ? '0.45' : '0.8');
+        }
+        if (mainLabel) mainLabel.setAttribute('fill', isAccent ? '#FFFFFF' : (isDarkMod ? '#ECE8DF' : '#1E1B24'));
+        if (subLabel) subLabel.setAttribute('fill', isAccent ? '#FFEDD5' : (isDarkMod ? '#9E99A8' : '#736C61'));
+        if (metricLabel) metricLabel.setAttribute('fill', isDarkMod || isAccent ? '#2DD4BF' : '#0F766E');
+      }
+      if (!this.heatmapMode && !this.activeTargetCodes.has(data.code)) {
+        this.applyIdleZoneAppearance(keyEl);
+      }
+    });
   }
 }
 
