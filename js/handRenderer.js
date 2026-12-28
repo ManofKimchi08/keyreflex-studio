@@ -734,6 +734,20 @@ class KeyboardHandRenderer {
   }
 
   /**
+   * 다중 조합키(IDE/터미널 단축키) 동시 강조 및 손가락 배치
+   */
+  setTargetCombo(keyCodes = []) {
+    this.clearTargets();
+    if (!Array.isArray(keyCodes)) return;
+    keyCodes.forEach(code => {
+      const k = window.KEY_MAP && window.KEY_MAP[code];
+      if (k) {
+        this.highlightKeyAndMoveFinger(code, k.finger, true);
+      }
+    });
+  }
+
+  /**
    * 기본 운지 구역 오버레이 스타일 복원 (공용 헬퍼)
    */
   applyIdleZoneAppearance(keyEl) {

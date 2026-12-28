@@ -8,13 +8,44 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Live Web App](https://img.shields.io/badge/Live%20Web-GitHub%20Pages-14b8a6?logo=githubpages)](https://manofkimchi08.github.io/keyreflex-studio/)
 [![Platform](https://img.shields.io/badge/Platform-Web%20%7C%20Windows-success.svg)](#)
-[![Version](https://img.shields.io/badge/Release-v2.1.0-informational.svg)](https://github.com/ManofKimchi08/keyreflex-studio/releases)
+[![Version](https://img.shields.io/badge/Release-v2.2.0-informational.svg)](https://github.com/ManofKimchi08/keyreflex-studio/releases)
 [![UI Theme](https://img.shields.io/badge/Design-Tactile%20Mech%20Studio-f97316.svg)](#)
 [![Pure Vanilla](https://img.shields.io/badge/Tech-HTML5%20%7C%20SVG%20%7C%20Pyodide%20WASM-orange.svg)](#)
 
 ### 👉 [🌐 웹 브라우저에서 바로 실행하기 — KeyReflex Studio Live](https://manofkimchi08.github.io/keyreflex-studio/)
 
-<img src="docs/images/v210_decluttered_dark_codelab.png" alt="KeyReflex Studio v2.1.0 CodeLab 화면" width="950" />
+<img src="docs/images/v220_sql_codelab.png" alt="KeyReflex Studio v2.2.0 SQL/Regex CodeLab 화면" width="950" />
+
+</div>
+
+---
+
+## ✨ v2.2.0 주요 신기능 (SQL·Regex 6언어 · 보안 트랙 240코스 · 단축키 리플렉스 · 데일리 3분 · 긴 글/약점 드릴)
+
+- **🗄️ SQL (`20`코스) · 🔍 Regex (`15`코스) 신규 언어 & 실시간 프리뷰**:
+  - **SQL**: Pyodide `sqlite3` `3.39.0` 인메모리 WASM 런타임 + 우측 **실시간 스키마·샘플 데이터 테이블 카드** (`CTE`, `ROW_NUMBER`, `DENSE_RANK`, `LAG`, `JOIN`/`EXISTS`).
+  - **Regex**: `test` / `matchAll` / `groups` / `replace` 채점 + **실시간 매칭 하이라이트(`.regex-hit`) · 캡처 그룹(`$1`, `$2`) 배지** 및 엄격한 ReDoS 보안 가드 유지.
+- **🛡️ 보안·방어 코딩 트랙 (`track: 'security'`, +25코스) → 6언어 · 8트랙 · 240코스**:
+  - [`js/curriculumSecurityPack.js`](js/curriculumSecurityPack.js) (`JS +8 · Python +8 · C99 +6 · Spec/ADR +3`) 추가 → `JavaScript 66` · `Python 60` · `C99 50` · `Spec/SVG 29` · `SQL 20` · `Regex 15` (**240/240** 정답 PASS · Audit 결함 FAIL 전수 검증).
+- **⌨️ IDE·터미널 단축키 리플렉스 (`32`선) & 스니펫 160선 한국어 1줄 플래시카드**:
+  - `reflex_shortcut`: `에디터 편집(12)` · `탐색·패널(10)` · `터미널·셸(10)` · `암기 모드`, 다중 키 코드 SVG 하이라이트(`setTargetCombo`), 브라우저 충돌 키 제외 및 모달 오동작 차단.
+  - `code_snippets` 160선 전체에 원문 ASCII는 유지하고 한국어 1줄 요약 설명(`desc`) 플래시카드를 연결했습니다.
+- **🎯 맞춤 약점 집중 드릴 (`practice_weakness`) & 🔥 데일리 3분 루틴 (`daily_routine`)**:
+  - 누적 기호/손가락 통계 기반 적응형 출제(`통합 약점`/`취약 기호`/`취약 손가락`) 및 한/영 모드 자동 동기화, 3단계 일일 루틴 + `localStorage` 연속 스트릭 배지 지원.
+- **📜 짧은 글 221문장 확장 (`tech` 카테고리) & 📖 긴 글(문단 호흡) 32편 (`practice_long`)**:
+  - 한국어 `117`문장 + 영어 `104`문장(순수 ASCII, `tech` 필터 추가) 및 4줄 긴 글 **32편**(한 `16` + 영 `16`, 선택형 `1분`/`3분` 타이머 + 완주 요약 바).
+
+<div align="center">
+
+| 🗄️ SQL CodeLab (SQLite WASM · 스키마 테이블) | 🔍 Regex CodeLab (실시간 매칭 · 캡처 배지) |
+| :---: | :---: |
+| <img src="docs/images/v220_sql_codelab.png" alt="SQL CodeLab v2.2.0 화면" width="460" /> | <img src="docs/images/v220_regex_codelab.png" alt="Regex CodeLab v2.2.0 화면" width="460" /> |
+| 인메모리 SQLite `3.39.0` 실행 · 우측 테이블 스키마/샘플 데이터 카드 | `.regex-hit` 매치 하이라이트 · `$1`/`$2` 캡처 그룹 실시간 프리뷰 |
+
+| ⌨️ 단축키 리플렉스 32선 (`reflex_shortcut`) | 📖 긴 글(문단 호흡) 32편 (`practice_long`) |
+| :---: | :---: |
+| <img src="docs/images/v220_shortcut_reflex.png" alt="단축키 리플렉스 v2.2.0 화면" width="460" /> | <img src="docs/images/v220_long_passage.png" alt="긴 글 연습 v2.2.0 화면" width="460" /> |
+| 다중 키 코드(`Ctrl + P` 등) 동시 점등 · 모달 오동작 차단 | 한 16 + 영 16 (4줄 문단) · `1분`/`3분` 측정 & 완주 요약 바 |
 
 </div>
 
@@ -119,17 +150,20 @@
 
 ---
 
-### 3. 💻 KeyReflex CodeLab: 4대 언어(JavaScript, Python, C99, Spec/DSL) 실시간 실행 · 180코스 스튜디오
-단순한 텍스트 입력을 넘어 **실제 동작하는 프로그래밍 언어·시스템 설계 스펙의 구문 감각, 180개 실전 알고리즘/실무 문제, 그리고 브라우저 내 즉시 실행 및 테스트 케이스 자동 채점**을 하나로 통합한 인터랙티브 코드 훈련 환경입니다.
+### 3. 💻 KeyReflex CodeLab: 6대 언어(JavaScript, Python, C99, SQL, Regex, Spec/DSL) 실시간 실행 · 240코스 스튜디오
+단순한 텍스트 입력을 넘어 **실제 동작하는 프로그래밍 언어·쿼리·정규식·시스템 설계 스펙의 구문 감각, 240개 실전 알고리즘/실무/보안 문제, 그리고 브라우저 내 즉시 실행 및 테스트 케이스 자동 채점**을 하나로 통합한 인터랙티브 코드 훈련 환경입니다.
 
 <div align="center">
 <img src="docs/images/codelab_main.png" alt="KeyReflex CodeLab 실행 화면" width="950" />
 </div>
 
-- **Tri-Engine 인브라우저 샌드박스 (Zero Configuration)**:
+- **6-Engine 인브라우저 샌드박스 (Zero Configuration)**:
   - **🟡 JavaScript (ES6+)**: Function 클로저 샌드박스 및 콘솔 가로채기로 즉시 채점
   - **🐍 Python 3**: Pyodide WebAssembly(WASM) 기반 완전한 인브라우저 파이썬 인터프리터 구동
   - **🔷 C 언어**: 브라우저 내장 경량 C99 가상머신으로 포인터 연산(`*a = *b`), 배열 순회, 문자열 조작 즉시 실행
+  - **🗄️ SQL (SQLite 3.39.0)**: Pyodide `sqlite3` 인메모리 DB로 테스트별 DDL/시드 초기화, 윈도우 함수·CTE 실행 및 스키마 테이블 카드 표시
+  - **🔍 Regex**: `test` / `matchAll` / `groups` / `replace` 채점, 실시간 매칭 하이라이트·캡처 그룹 프리뷰 및 ReDoS 패턴 차단
+  - **📜 Spec/DSL**: JSON Schema 검증 및 Mermaid `flowchart`/`sequenceDiagram` 실시간 SVG 렌더링·ADR 평가
 - **듀얼 타건 훈련 시스템 (Dual Practice Mode)**:
   - **🌊 전체 타건 (Flow Mode)**: 실제 IDE와 동일하게 줄바꿈(Enter) 및 들여쓰기(Tab / 4칸 공백 스킵)를 지원하며 구문 구조 전체를 손가락 근육 기억에 각인
   - **🧩 빈칸 인출 (Skeleton Mode)**: 핵심 조건문이나 알고리즘 로직을 `____` 빈칸으로 처리하여 머릿속에서 직접 논리를 인출해 타이핑
@@ -141,9 +175,9 @@
 - **오프라인 시맨틱 구문 강조 & 확장 스플릿 에디터 (`v1.4.0`)**:
   - **🎨 전 모드 구문 강조 (Semantic Highlighting)**: 외부 CDN 없이 동작하는 자체 토크나이저로 Flow(미타건 반투명 · 완료 고대비), Skeleton, Sandbox(실시간 백드롭 동기화), 라인별 해설, F1 모달 전체에 키워드·타입·함수·문자열 컬러 적용
   - **📐 드래그 스플릿 리사이저 & 1-Line OLED 바**: 에디터/해설 비율을 자유롭게 드래그 조절(더블클릭 58% 초기화 · `localStorage` 영구 저장), 슬림 OLED 텔레메트리 바로 에디터 가용 높이 확대(한 화면 내 키보드 동시 표시), 우측 문제 개요 + 테스트 + 콘솔 + 취약 기호 동시 가시성 및 접기 토글 지원
-- **6대 트랙 · 3단계 난이도 · 180개 체계적 실전 커리큘럼 (총 180개 실습 문제: JS 58 · Python 52 · C 44 · Spec 26)**:
-  - **난이도**: 초급(**59**) · 중급(**73**) · 고급(**48**) — 기초 문법부터 분산 캐시·일관된 해싱·CQRS/멀티에이전트·프로토콜 파서·시스템 설계까지 단계별 확장
-  - **6개 트랙**: 알고리즘(**66**) · 스펙·다이어그램(**26**) · AI·RAG(**25**) · 시스템 설계(**23**) · 설계·아키텍처(**22**) · 리팩토링(**18**)
+- **8대 트랙 · 3단계 난이도 · 240개 체계적 실전 커리큘럼 (총 240개 실습 문제: JS 66 · Python 60 · C 50 · Spec 29 · SQL 20 · Regex 15)**:
+  - **난이도**: 초급(**76**) · 중급(**102**) · 고급(**62**) — 기초 문법부터 분산 캐시·일관된 해싱·CQRS/멀티에이전트·프로토콜 파서·보안 방어·SQL 윈도우 함수·정규식 캡처·시스템 설계까지 단계별 확장
+  - **8개 트랙**: 알고리즘(**66**) · 데이터·쿼리(**35**) · 스펙·다이어그램(**26**) · AI·RAG(**25**) · 보안·방어 코딩(**25**) · 시스템 설계(**23**) · 설계·아키텍처(**22**) · 리팩토링(**18**)
   - **4대 실습 모드**: 전체 타건(`Flow`) · 빈칸 인출(`Skeleton`) · 자유 수정(`Sandbox`) · AI 코드 리뷰(`Audit` — 결함 코드 디버깅)
 - **💡 라인별 코드 상세 해설 & 핵심 원리 (Deep-Dive Explanation)**:
   - **라인별 정밀 분석**: 코드의 각 줄이 수행하는 역할, 문법적 의미, 함수 반환값 해설 제공
@@ -183,7 +217,7 @@
 | 단축키 / 컨트롤 | 적용 영역 | 동작 설명 |
 | :---: | :---: | :--- |
 | **`Ctrl + B`** | 전역 스튜디오 | 화면 위 슬라이드 오버 워크벤치 사이드바 열기·접기 |
-| **`Ctrl + K`** | 전역 스튜디오 | 통합 메뉴(모드/180코스/설정) 열기·닫기 및 실시간 검색 포커스 |
+| **`Ctrl + K`** | 전역 스튜디오 | 통합 메뉴(모드/240코스/설정) 열기·닫기 및 실시간 검색 포커스 |
 | **`Ctrl + ,`** | 전역 스튜디오 | 통합 메뉴 내 상세 설정 탭 즉시 열기 |
 | **`Ctrl + I`** | 전역 스튜디오 | 상단 통합 텔레메트리 시트(5대 KPI + 10지 바) 접기/펼치기 |
 | **`Ctrl + Enter`** | CodeLab 전체 | 현재 코드 실행 및 테스트 케이스 전체 채점 |
@@ -196,15 +230,19 @@
 
 ---
 
-### 4. 🎯 체계적인 8가지 연습 모드
+### 4. 🎯 체계적인 12가지 연습 모드
 1. **⚡ 순발력 측정 (5회)**: 무작위 점등 키를 가장 빠른 반응속도로 타건하는 정밀 리플렉스 테스트.
 2. **🔥 30초 연속 리플렉스**: 30초 동안 콤보를 유지하며 최고 반응속도와 정타율을 측정하는 챌린지.
-3. **🔧 키보드 HW 반응 측정**: 스위치 작동점 및 소프트웨어 인풋 랙을 심층 분석하는 하드웨어 벤치마크.
-4. **🎯 자리 연습**: 홈 로우(기본자리), 윗자리(상단열), 아랫자리(하단열), 소지·약지 집중 훈련 선택 연습.
-5. **📝 낱말 연습**: 개발자 필수 영단어, 일상 빈출 영단어 등 테마별 단어 타자 연습.
-6. **📜 짧은 글 연습**: 소나기, 메밀꽃 필 무렵, 윤동주 시 등 한국 대표 문학 명작 타이핑.
-7. **⌨️ 한 줄 코드·CLI (160선)**: `Git·Docker·CLI`, `TS·React·JS`, `Python·AI`, `SQL·Rust·Go` 실전 원라이너 기호 순발력 연습.
-8. **💻 코드 연습 (CodeLab)**: JavaScript, Python, C99, Spec/DSL 180코스 실시간 타자(`Flow` / `빈칸` / `자유` / `AI 리뷰`) 및 자동 채점.
+3. **⌨️ 단축키 리플렉스 (32선)**: VS Code 편집·탐색·터미널/셸 브라우저 안전 조합의 다중 키 코드 동시 점등 & 암기 모드 훈련.
+4. **🌟 데일리 3분 루틴**: 1단계(리플렉스) → 2단계(취약 기호 스니펫) → 3단계(CodeLab) 완주 및 `localStorage` 연속 스트릭 추적.
+5. **🔧 키보드 HW 반응 측정**: 스위치 작동점 및 소프트웨어 인풋 랙을 심층 분석하는 하드웨어 벤치마크.
+6. **🎯 자리 연습**: 홈 로우(기본자리), 윗자리(상단열), 아랫자리(하단열), 소지·약지 집중 훈련 선택 연습.
+7. **📝 낱말 연습**: 개발자 필수 영단어, 일상 빈출 영단어 등 테마별 단어 타자 연습.
+8. **📜 짧은 글 연습 (221문장)**: 한국어 `117`문장 + 영어 `104`문장(문학 명구절 + 개발·실무 `tech` 카테고리).
+9. **📖 긴 글 연습 (32편)**: 한국어 `16`편 + 영어 `16`편(4줄 문단, 선택형 `1분`/`3분` 타이머 + 완주 요약 바).
+10. **💻 한 줄 코드·CLI (160선)**: `Git·Docker·CLI`, `TS·React·JS`, `Python·AI`, `SQL·Rust·Go` 원라이너 타건 및 한국어 1줄 설명 플래시카드.
+11. **🎯 맞춤 약점 집중 드릴**: 누적 통계 기반 취약 기호·취약 손가락 적응형 집중 출제(`통합 약점`/`취약 기호`/`취약 손가락`).
+12. **💻 코드 연습 (CodeLab)**: JavaScript, Python, C99, SQL, Regex, Spec/DSL **240코스** 실시간 타자(`Flow` / `빈칸` / `자유` / `AI 리뷰`) 및 자동 채점.
 
 ---
 
@@ -222,7 +260,7 @@
 ### 6. 💻 원클릭 무설치 독립 데스크톱 앱 (`KeyReflex-Studio.exe`)
 - **단일 실행 파일 (Single Executable)**: 별도 설치나 Python, Node.js 환경 없이 더블 클릭 한 번으로 실행.
 - **네이티브 데스크톱 앱 창 모드**: 브라우저 주소창이나 탭 없이 깔끔한 전용 윈도우 창으로 실행.
-- **핵심 기능 오프라인 작동**: 타자 연습·반응속도·JavaScript·C99 모드는 네트워크 없이 로컬에서 100% 즉시 실행 (Python 모드는 Pyodide WASM 로드를 위해 최초 실행 시 네트워크 필요).
+- **핵심 기능 오프라인 작동**: 타자 연습·반응속도·단축키·JavaScript·C99·Regex 모드는 네트워크 없이 로컬에서 100% 즉시 실행 (Python·SQL 모드는 Pyodide WASM 로드를 위해 최초 실행 시 네트워크 필요).
 
 ---
 
@@ -250,6 +288,7 @@
 keyreflex-studio/
 ├── .nojekyll                      # GitHub Pages 정적 자산 고속 서빙 설정
 ├── docs/
+│   ├── RELEASE_v2.2.0.md          # v2.2.0 릴리즈 노트 & 신규 기능 스크린샷 문서
 │   ├── RELEASE_v2.1.0.md          # v2.1.0 릴리즈 노트 & 정돈 UX 스크린샷 문서
 │   ├── RELEASE_v1.6.0.md          # v1.6.0 릴리즈 노트 & 스크린샷 문서
 │   ├── RELEASE_v1.5.0.md          # v1.5.0 릴리즈 노트 & 스크린샷 문서
@@ -259,12 +298,13 @@ keyreflex-studio/
 │   ├── tokens.css                 # 3계층 시맨틱 디자인 토큰 (스튜디오 다크 / 웜 라이트)
 │   ├── primitives.css             # 기본 리셋 & 공용 UI 프리미티브 (.ui-btn, .ui-seg, .ui-badge)
 │   ├── shell.css                  # 상단 헤더, 코스 피커, 슬림 설정, 사이드바, 3열 코스 모달
-│   ├── practice.css               # 스테이지 인라인 바, 스니펫 모드, 스포트라이트 키보드 스타일
-│   └── codelab.css                # 3구역 CodeLab 툴바, 스플릿 에디터, 구문 강조 & 언더라인 탭
+│   ├── practice.css               # 스테이지 인라인 바, 스니펫/긴글/약점/단축키 & 키보드 스타일
+│   └── codelab.css                # 3구역 CodeLab 툴바, 스플릿 에디터, SQL/Regex 프리뷰 & 탭
 ├── js/
-│   ├── app.js                     # 핵심 훈련 모드 상태 머신, 코스 피커, 스니펫 & 라인 동기화
+│   ├── app.js                     # 핵심 훈련 모드 상태 머신, 루틴/약점/단축키/긴글 & CodeLab
 │   ├── data.js                    # ANSI/두벌식 레이아웃, 자모 데이터 & 한 줄 코드·CLI 160선
-│   ├── handRenderer.js            # 3D 이중사출 PBT 키캡(다크/웜라이트) & 2D 손 IK 렌더러
+│   ├── sentenceContentPack.js     # 짧은 글 221문장(tech 포함)·긴 글 32편·단축키 32선·스니펫 설명
+│   ├── handRenderer.js            # 3D 이중사출 PBT 키캡(다크/웜라이트) · 다중 키 & 2D 손 IK 렌더러
 │   ├── sound.js                   # Web Audio API 기반 기계식/무접점 타건 합성음 엔진
 │   ├── codeCurriculum.js          # 기본 알고리즘 커리큘럼 (JS, Python, C)
 │   ├── codeCurriculumExtras.js    # AI 시대 6대 트랙 · 기본 64레슨 확장 & ADR/Audit 데이터
@@ -272,10 +312,12 @@ keyreflex-studio/
 │   ├── curriculumIntermediatePack.js # 자체 제작 중급 모듈 팩 (+22레슨)
 │   ├── curriculumAdvancedPack.js  # 자체 제작 고급 모듈 팩 (+24레슨)
 │   ├── curriculumPracticalPack.js # 자체 제작 실무·프로토콜·시스템 설계 팩 (+40레슨)
+│   ├── curriculumSqlRegexPack.js  # 자체 제작 SQL 20 + Regex 15 데이터·쿼리 팩 (+35레슨)
+│   ├── curriculumSecurityPack.js  # 자체 제작 보안·방어 코딩 트랙 팩 (+25레슨)
 │   ├── specEngine.js              # 실시간 Mermaid → SVG 다이어그램 렌더러 & JSON 스키마 검증기
-│   └── codeRunner.js              # 인브라우저 4언어(JS, Pyodide WASM, C99, Spec) 실행 샌드박스
-├── index.html                     # 메인 인터페이스 (정돈 UI v2.1 & 5분할 CSS 로드)
-├── KeyReflex-Studio.exe           # 원클릭 무설치 단일 독립 데스크톱 실행 파일 (v2.1.0 · 18리소스)
+│   └── codeRunner.js              # 인브라우저 6언어(JS, Pyodide, SQLite, C99, Regex, Spec) 샌드박스
+├── index.html                     # 메인 인터페이스 (v2.2 & 5분할 CSS 로드)
+├── KeyReflex-Studio.exe           # 원클릭 무설치 단일 독립 데스크톱 실행 파일 (v2.2.0 · 21리소스)
 ├── LICENSE                        # MIT 라이선스
 └── README.md                      # 종합 프로젝트 문서
 ```
@@ -286,12 +328,19 @@ keyreflex-studio/
 
 - **UI & Visualization**: Pure HTML5, Tactile Mech Studio SVG (3D Double-Shot PBT Keycaps + Canonical 2D Vector Hands), Dynamic Flowchart SVG, CSS3 Variables
 - **Interaction & Physics**: Vanilla JavaScript (ES6+), Axial Control-Point IK, RequestAnimationFrame (60fps)
-- **Execution Engines**: JS Closure Sandbox, Pyodide 0.26.4 WebAssembly (Python 3), Built-in C99 Transpiler/VM, JSON Schema & Diagram DSL Grader
+- **Execution Engines**: JS Closure Sandbox, Pyodide 0.26.4 WebAssembly (Python 3 + SQLite 3.39.0), Built-in C99 Transpiler/VM, Regex Match/Capture Grader, JSON Schema & Diagram DSL Grader
 - **Audio & Hosting**: HTML5 Web Audio API, GitHub Pages Static Hosting, C# (.NET Framework) App-Mode Launcher
 
 ---
 
 ## 📋 업데이트 히스토리 (Changelog)
+
+### `v2.2.0` — SQL·Regex 6언어 · 보안 트랙 240코스 · 단축키 리플렉스 · 데일리 3분 · 긴 글/약점 드릴
+- **🗄️ SQL(`20`코스) · 🔍 Regex(`15`코스) 추가**: Pyodide SQLite `3.39.0` 인메모리 WASM 실행기 + 스키마 테이블 카드, Regex `test`/`matchAll`/`groups`/`replace` 검증기 + 실시간 매칭·캡처 그룹 프리뷰(`curriculumSqlRegexPack.js`).
+- **🛡️ 보안·방어 코딩 트랙 (`+25`코스) → 총 `240`코스**: `curriculumSecurityPack.js` (`JS +8 · Python +8 · C99 +6 · Spec/ADR +3`) 추가 및 6언어·8트랙 **240/240** 전수 E2E 통과.
+- **⌨️ 단축키 리플렉스(`32`선) & 스니펫 `160`선 한국어 플래시카드**: `setTargetCombo` 다중 키 하이라이트, 브라우저 충돌 키 제외/모달 오동작 차단 및 원라이너 `desc` 설명 연결(`sentenceContentPack.js`).
+- **🎯 맞춤 약점 집중 드릴 & 데일리 3분 루틴**: 기호/손가락 통계 기반 적응형 출제(한/영 자동 동기화) 및 3단계 루틴/`localStorage` 연속 스트릭 지원.
+- **📜 짧은 글 `221`문장(`tech` 포함) & 긴 글 `32`편**: 한 `117` + 영 `104`문장, 4줄 문단 `32`편(`1분`/`3분` 타이머 + 완주 요약 바) 및 [`KeyReflex-Studio.exe`](KeyReflex-Studio.exe) `v2.2.0` (21리소스) 재빌드.
 
 ### `v2.1.0` — 화면 정돈 UX 리팩토링 · 5분할 CSS 모듈 · 스니펫 160선 · 실무 CodeLab 180코스
 - **✨ 화면 정돈 5대 UX 개선 & 슬라이드 사이드바(`Ctrl+B`) / 웜 라이트 테마**: 스포트라이트 3D 가상 키보드 기본값(구역 컬러·범례 기본 숨김), 상단 CodeLab 코스 피커 & `‹`/`›` 이동, 3열 풀폭 180코스 브라우저(`Ctrl+K`), 우측 상단 슬림 설정 시트, 인라인 연습 모드/범위 바(`.clean-stage-bar`), 장식 이모지 제거 & 1줄 패널 헤더·언더라인 탭 적용.

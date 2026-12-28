@@ -753,3 +753,146 @@
 body.zones-off .keyboard-legend-row {
   display: none !important;
 }
+
+/* v2.2 Long Passage Mode, Snippet Flashcard & Daily Routine Accent */
+.long-passage-box {
+  width: 100%;
+  max-width: 960px;
+  max-height: 92px;
+  overflow-y: auto;
+  padding: 6px 12px;
+  border-radius: 9px;
+  background: var(--bg-oled);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12.5px;
+  line-height: 1.36;
+}
+
+#practice-stage.is-long-mode {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  gap: 6px;
+}
+
+#practice-stage.is-long-mode .target-text-box {
+  min-height: 42px;
+  padding: 7px 14px;
+  font-size: 18px;
+}
+
+#practice-stage.is-long-mode #typing-input {
+  height: 38px;
+  font-size: 15px;
+}
+
+.lp-line {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.lp-line-num {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--text-dim);
+  min-width: 20px;
+  flex-shrink: 0;
+}
+
+.lp-line.is-done {
+  color: var(--text-dim);
+  opacity: 0.65;
+}
+
+.lp-line.is-current {
+  color: var(--accent-teal-bright);
+  font-weight: 700;
+}
+
+.lp-line.is-upcoming {
+  color: var(--text-muted);
+}
+
+.long-summary-bar {
+  width: 100%;
+  max-width: 960px;
+  padding: 8px 14px;
+  border-radius: 9px;
+  background: rgba(20, 184, 166, 0.12);
+  border: 1px solid rgba(45, 212, 191, 0.45);
+  color: var(--text-main);
+  font-size: 12.5px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.snippet-desc-sep {
+  opacity: 0.55;
+  margin: 0 5px;
+}
+
+.snippet-desc-text {
+  font-family: 'Pretendard', 'Malgun Gothic', sans-serif;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.code-lang-pill.mode-weakness {
+  background: rgba(249, 115, 22, 0.14);
+  border: 1px solid rgba(251, 146, 60, 0.45);
+  color: var(--accent-orange-bright);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+body.theme-warm-light .long-passage-box {
+  background: #faf8f4;
+  border-color: #d6cfc3;
+}
+
+body.theme-warm-light .lp-line.is-current {
+  color: #0f766e;
+}
+
+body.theme-warm-light .long-summary-bar {
+  background: rgba(13, 148, 136, 0.1);
+  border-color: #0d9488;
+  color: #18181b;
+}
+
+body.theme-warm-light .snippet-desc-text {
+  color: #1f2937;
+}
+
+.daily-stage-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(249, 115, 22, 0.16);
+  border: 1px solid rgba(249, 115, 22, 0.5);
+  color: var(--accent-orange-bright);
+  font-size: 11px;
+  font-weight: 700;
+  margin-left: 6px;
+}
+
+.shortcut-key-combo {
+  font-family: var(--font-mono);
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  color: var(--accent-orange-bright);
+}
+
+.clean-stage-bar .ui-seg-btn {
+  padding: 0 9px;
+  font-size: 11.5px;
+}

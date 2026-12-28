@@ -4,14 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>KeyReflex Studio — 커스텀 메카니컬 반응속도 측정 &amp; 타자 연습</title>
-  <meta name="description" content="Tactile Mech 3D 키보드 &amp; 2D 벡터 손 가이드 기반 반응속도 측정 · 한/영 타자 연습 · JS/Python(Pyodide)/C99/스펙·다이어그램 실시간 실행 CodeLab 스튜디오" />
+  <meta name="description" content="Tactile Mech 3D 키보드 &amp; 2D 벡터 손 가이드 기반 반응속도·단축키 측정 · 한/영·긴글·약점 드릴 · 6언어(JS/Python/C99/SQL/Regex/Spec) 240코스 CodeLab 스튜디오" />
   <meta name="theme-color" content="#151419" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23151419'/%3E%3Crect x='6' y='6' width='52' height='52' rx='10' fill='%23f97316'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-size='32' fill='%23100f14' font-family='Segoe UI,sans-serif' font-weight='900'%3EK%3C/text%3E%3C/svg%3E" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="KeyReflex Studio — Tactile Mech 타이핑 · CodeLab 스튜디오" />
-  <meta property="og:description" content="인체공학 2D 손 가이드 · 순발력/HW 지연 측정 · 한 줄 코드/CLI 160선 · AI 시대 6대 실무 트랙(180레슨) &amp; 4언어 실시간 CodeLab 스튜디오" />
+  <meta property="og:description" content="인체공학 2D 손 가이드 · 순발력/단축키 리플렉스 · 데일리 3분 루틴 · 한 줄 코드/CLI 160선 · 8트랙 240코스 6언어 실시간 CodeLab 스튜디오" />
   <meta property="og:url" content="https://manofkimchi08.github.io/keyreflex-studio/" />
-  <meta property="og:image" content="https://manofkimchi08.github.io/keyreflex-studio/docs/images/v210_decluttered_dark_codelab.png" />
+  <meta property="og:image" content="https://manofkimchi08.github.io/keyreflex-studio/docs/images/v220_sql_codelab.png" />
   <link rel="stylesheet" href="css/tokens.css?v=12.0" />
   <link rel="stylesheet" href="css/primitives.css?v=12.0" />
   <link rel="stylesheet" href="css/shell.css?v=12.0" />
@@ -28,7 +28,7 @@
           <div class="brand-title">
             <div class="brand-title-row">
               <h1>KeyReflex Studio</h1>
-              <span class="hw-model-badge">v2.1</span>
+              <span class="hw-model-badge">v2.2</span>
             </div>
           </div>
         </div>
@@ -204,13 +204,17 @@
             <div class="ui-seg" id="inline-reflex-seg" role="tablist" aria-label="순발력 및 하드웨어 모드">
               <button type="button" class="ui-seg-btn mode-tab-btn active" data-mode="reflex_single">순발력 5회</button>
               <button type="button" class="ui-seg-btn mode-tab-btn" data-mode="reflex_rush">30초 리플렉스</button>
+              <button type="button" class="ui-seg-btn mode-tab-btn" data-mode="reflex_shortcut">단축키 리플렉스</button>
+              <button type="button" class="ui-seg-btn mode-tab-btn" data-mode="daily_routine">데일리 3분</button>
               <button type="button" class="ui-seg-btn mode-tab-btn" data-mode="hw_diagnostic">HW 진단</button>
             </div>
             <div class="ui-seg" id="inline-practice-seg" style="display:none;" role="tablist" aria-label="타자 연습 모드">
-              <button type="button" class="ui-seg-btn mode-tab-btn" data-mode="practice_position">자리 연습</button>
-              <button type="button" class="ui-seg-btn mode-tab-btn" data-mode="practice_words">낱말 연습</button>
-              <button type="button" class="ui-seg-btn mode-tab-btn" data-mode="practice_sentences">문학 짧은 글</button>
-              <button type="button" class="ui-seg-btn mode-tab-btn" data-mode="practice_snippets">한 줄 코드·CLI</button>
+              <button type="button" class="ui-seg-btn mode-tab-btn" data-mode="practice_position">자리</button>
+              <button type="button" class="ui-seg-btn mode-tab-btn" data-mode="practice_words">낱말</button>
+              <button type="button" class="ui-seg-btn mode-tab-btn" data-mode="practice_sentences">짧은 글</button>
+              <button type="button" class="ui-seg-btn mode-tab-btn" data-mode="practice_long">긴 글</button>
+              <button type="button" class="ui-seg-btn mode-tab-btn" data-mode="practice_snippets">한 줄 코드</button>
+              <button type="button" class="ui-seg-btn mode-tab-btn" data-mode="practice_weakness">약점 드릴</button>
             </div>
             <div class="clean-sub-chips" id="inline-subfilter-wrap">
               <span class="csc-label" id="inline-subfilter-label">범위</span>
@@ -247,11 +251,14 @@
           <div class="position-sub-key" id="position-sub-key">영문 A 자리</div>
         </div>
 
-        <!-- 코드 언어 태그 뱃지 (JavaScript, Python 등) -->
+        <!-- 코드 언어 태그 뱃지 (JavaScript, Python, 스니펫 해설, 약점 진단 등) -->
         <div class="code-lang-pill" id="code-lang-pill" style="display:none;">
-          <span class="code-icon">💻</span>
+          <span class="code-icon">>_</span>
           <span id="code-lang-text">JavaScript</span>
         </div>
+
+        <!-- 긴 글(문단 호흡) 4~5줄 프리뷰 박스 -->
+        <div class="long-passage-box" id="long-passage-box" style="display:none;"></div>
 
         <!-- 낱말 / 문장 / 코드 연습용 프롬프트 & 입력창 -->
         <div class="target-text-box" id="target-text-display"></div>
@@ -266,6 +273,7 @@
             spellcheck="false"
           />
         </div>
+        <div class="long-summary-bar" id="long-summary-bar" style="display:none;"></div>
         <div class="next-preview-text" id="next-text-preview"></div>
       </div>
 
@@ -328,7 +336,7 @@
 
             <!-- 실행 및 제어 액션 버튼 -->
             <div class="codelab-actions">
-              <span class="codelab-progress-pill" id="codelab-progress-pill" title="테스트 케이스를 모두 통과한 문제 수">완료 0/180</span>
+              <span class="codelab-progress-pill" id="codelab-progress-pill" title="테스트 케이스를 모두 통과한 문제 수">완료 0/240</span>
               <span class="codelab-pyodide-pill state-idle" id="codelab-pyodide-status" style="display:none;" title="Python WebAssembly(Pyodide) 런타임 준비 상태">Pyodide 대기</span>
               <button type="button" class="ui-btn ui-btn--sm ui-btn--ghost" id="codelab-wide-toggle-btn" title="키보드를 접고 넓게 보기">키보드 숨김</button>
               <button type="button" class="ui-btn ui-btn--sm ui-btn--ghost" id="codelab-reset-btn" title="현재 문제 초기화">초기화</button>
@@ -414,6 +422,8 @@
                     </div>
                     <div class="diagram-svg-canvas" id="codelab-diagram-canvas"></div>
                   </div>
+                  <div class="codelab-sql-preview" id="codelab-sql-preview" style="display:none;"></div>
+                  <div class="codelab-regex-preview" id="codelab-regex-preview" style="display:none;"></div>
                   <div class="codelab-adr-card" id="codelab-adr-card" style="display:none;"></div>
                   <div class="codelab-refactor-card" id="codelab-refactor-card" style="display:none;"></div>
                 </div>
@@ -504,20 +514,20 @@
         <div class="wb-drawer-logo" aria-hidden="true">K</div>
         <div class="wb-drawer-brand-text">
           <strong>KeyReflex</strong>
-          <span class="wb-drawer-ver">v2.1</span>
+          <span class="wb-drawer-ver">v2.2</span>
         </div>
       </div>
       <button type="button" class="wb-drawer-close-btn" id="wb-drawer-close-btn" title="사이드바 접기 (Ctrl+B / Esc)">접기</button>
     </div>
 
-    <button type="button" class="wb-drawer-search-btn" id="wb-drawer-search-btn" title="180코스 및 전체 기능 통합 검색 (Ctrl+K)">
+    <button type="button" class="wb-drawer-search-btn" id="wb-drawer-search-btn" title="240코스 및 전체 기능 통합 검색 (Ctrl+K)">
       <span>코스 · 기능 검색</span>
       <kbd>Ctrl+K</kbd>
     </button>
 
     <nav class="wb-drawer-nav dark-scroll" aria-label="연습 모드 및 CodeLab 탐색">
       <div class="wb-nav-group">
-        <div class="wb-nav-label">순발력 · 하드웨어</div>
+        <div class="wb-nav-label">순발력 · 단축키 · 루틴</div>
         <button type="button" class="wb-nav-item" data-wb-mode="reflex_single">
           <span class="wb-nav-title">단일 키 순발력 (5회)</span>
           <span class="wb-nav-badge" id="wb-badge-reflex-best">-- ms</span>
@@ -525,6 +535,14 @@
         <button type="button" class="wb-nav-item" data-wb-mode="reflex_rush">
           <span class="wb-nav-title">30초 연속 리플렉스</span>
           <span class="wb-nav-badge">챌린지</span>
+        </button>
+        <button type="button" class="wb-nav-item" data-wb-mode="reflex_shortcut">
+          <span class="wb-nav-title">IDE · 터미널 단축키</span>
+          <span class="wb-nav-badge">32선</span>
+        </button>
+        <button type="button" class="wb-nav-item" data-wb-mode="daily_routine">
+          <span class="wb-nav-title">데일리 3분 루틴</span>
+          <span class="wb-nav-badge" id="wb-badge-daily-streak">0일 연속</span>
         </button>
         <button type="button" class="wb-nav-item" data-wb-mode="hw_diagnostic">
           <span class="wb-nav-title">스위치 HW 지연 진단</span>
@@ -543,41 +561,57 @@
           <span class="wb-nav-badge">한/영</span>
         </button>
         <button type="button" class="wb-nav-item" data-wb-mode="practice_sentences">
-          <span class="wb-nav-title">한국 문학 짧은 글</span>
-          <span class="wb-nav-badge">20편</span>
+          <span class="wb-nav-title">문학 · 테크 짧은 글</span>
+          <span class="wb-nav-badge">220+</span>
+        </button>
+        <button type="button" class="wb-nav-item" data-wb-mode="practice_long">
+          <span class="wb-nav-title">긴 글 · 문단 호흡</span>
+          <span class="wb-nav-badge">32편</span>
         </button>
         <button type="button" class="wb-nav-item" data-wb-mode="practice_snippets">
           <span class="wb-nav-title">한 줄 실무 코드·CLI</span>
           <span class="wb-nav-badge">160선</span>
         </button>
+        <button type="button" class="wb-nav-item" data-wb-mode="practice_weakness">
+          <span class="wb-nav-title">맞춤 약점 집중 드릴</span>
+          <span class="wb-nav-badge">적응형</span>
+        </button>
       </div>
 
       <div class="wb-nav-group">
-        <div class="wb-nav-label">CodeLab 180코스</div>
+        <div class="wb-nav-label">CodeLab 240코스</div>
         <button type="button" class="wb-nav-item" data-wb-codelang="javascript">
           <span class="wb-nav-title">JavaScript 실전</span>
-          <span class="wb-nav-badge">58</span>
+          <span class="wb-nav-badge">66</span>
         </button>
         <button type="button" class="wb-nav-item" data-wb-codelang="python">
           <span class="wb-nav-title">Python 3 (Pyodide)</span>
-          <span class="wb-nav-badge">52</span>
+          <span class="wb-nav-badge">60</span>
         </button>
         <button type="button" class="wb-nav-item" data-wb-codelang="c">
-          <span class="wb-nav-title">C99 포인터 · 비트</span>
-          <span class="wb-nav-badge">44</span>
+          <span class="wb-nav-title">C99 포인터 · 보안</span>
+          <span class="wb-nav-badge">50</span>
+        </button>
+        <button type="button" class="wb-nav-item" data-wb-codelang="sql">
+          <span class="wb-nav-title">SQL 쿼리 (SQLite)</span>
+          <span class="wb-nav-badge">20</span>
+        </button>
+        <button type="button" class="wb-nav-item" data-wb-codelang="regex">
+          <span class="wb-nav-title">Regex 패턴 매칭</span>
+          <span class="wb-nav-badge">15</span>
         </button>
         <button type="button" class="wb-nav-item" data-wb-codelang="spec">
           <span class="wb-nav-title">Spec &amp; 다이어그램</span>
-          <span class="wb-nav-badge">26</span>
+          <span class="wb-nav-badge">29</span>
         </button>
 
-        <button type="button" class="wb-prog-card" id="wb-drawer-browse-140-btn" title="전체 180개 코스 목록 열기">
+        <button type="button" class="wb-prog-card" id="wb-drawer-browse-140-btn" title="전체 240개 코스 목록 열기">
           <div class="wb-prog-top">
             <span>CodeLab 진도</span>
-            <strong id="wb-drawer-prog-text">0 / 180</strong>
+            <strong id="wb-drawer-prog-text">0 / 240</strong>
           </div>
           <div class="wb-prog-track"><div class="wb-prog-fill" id="wb-drawer-prog-fill" style="width:0%"></div></div>
-          <span class="wb-prog-sub">전체 180코스 목록 보기 ›</span>
+          <span class="wb-prog-sub">전체 240코스 목록 보기 ›</span>
         </button>
       </div>
     </nav>
@@ -647,7 +681,7 @@
             <circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.8"/>
             <path d="M13.5 13.5L17.5 17.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
           </svg>
-          <input type="text" id="menu-search-input" class="menu-search-input" placeholder="180개 코스 제목, 트랙, 언어, 한 줄 스니펫, 설정 검색... (Enter로 바로 실행)" autocomplete="off" spellcheck="false" />
+          <input type="text" id="menu-search-input" class="menu-search-input" placeholder="240개 코스 제목, SQL, 정규식, 보안, 단축키, 스니펫 검색... (Enter로 바로 실행)" autocomplete="off" spellcheck="false" />
           <button type="button" id="menu-search-clear-btn" class="menu-search-clear-btn" style="display:none;" title="검색어 지우기">✕</button>
         </div>
 
@@ -656,9 +690,9 @@
 
       <!-- 상단 슬림 스코프 탭 바 (좌측 레일 + 우측 중복 독 대체 -> 3열 풀폭 확보) -->
       <div class="menu-scope-bar" role="tablist" aria-label="탐색 및 설정 카테고리">
-        <button type="button" class="menu-scope-btn menu-rail-btn active" data-menutab="codelab">CodeLab 180코스</button>
-        <button type="button" class="menu-scope-btn menu-rail-btn" data-menutab="typing">타자 · 한 줄 코드</button>
-        <button type="button" class="menu-scope-btn menu-rail-btn" data-menutab="reflex">순발력 · HW</button>
+        <button type="button" class="menu-scope-btn menu-rail-btn active" data-menutab="codelab">CodeLab 240코스</button>
+        <button type="button" class="menu-scope-btn menu-rail-btn" data-menutab="typing">타자 · 긴 글 · 약점</button>
+        <button type="button" class="menu-scope-btn menu-rail-btn" data-menutab="reflex">순발력 · 단축키 · 루틴</button>
         <span class="menu-scope-sep" aria-hidden="true"></span>
         <button type="button" class="menu-scope-btn menu-rail-btn" data-menutab="settings_keyboard">키보드 설정</button>
         <button type="button" class="menu-scope-btn menu-rail-btn" data-menutab="settings_sound">사운드</button>
@@ -672,7 +706,7 @@
           <div class="menu-rail-group">
             <button type="button" class="menu-rail-btn" data-menutab="codelab">
               <span class="menu-rail-title">코드 연습 (CodeLab)</span>
-              <span class="menu-rail-sub">180코스 · 6트랙 · AI 리뷰</span>
+              <span class="menu-rail-sub">240코스 · 8트랙 · SQL · Regex</span>
             </button>
           </div>
         </nav>
@@ -699,6 +733,14 @@
               <button type="button" class="mode-tab-btn menu-mode-card" data-mode="reflex_rush">
                 <span class="mmc-title">30초 리플렉스</span>
                 <span class="mmc-desc">30초 제한 시간 내 연속 타겟 반응속도 도전</span>
+              </button>
+              <button type="button" class="mode-tab-btn menu-mode-card" data-mode="reflex_shortcut">
+                <span class="mmc-title">단축키 리플렉스 (32선)</span>
+                <span class="mmc-desc">VS Code · 터미널 조합키를 3D 키보드 위에서 반사 입력</span>
+              </button>
+              <button type="button" class="mode-tab-btn menu-mode-card" data-mode="daily_routine">
+                <span class="mmc-title">데일리 3분 루틴</span>
+                <span class="mmc-desc">순발력 5회 → 취약 기호 스니펫 3줄 → 오늘의 빈칸 코드</span>
               </button>
               <button type="button" class="mode-tab-btn menu-mode-card" data-mode="hw_diagnostic">
                 <span class="mmc-title">HW 진단</span>
@@ -731,12 +773,20 @@
                 <span class="mmc-desc">개발자 영단어 및 일상 빈출 단어 연속 입력</span>
               </button>
               <button type="button" class="mode-tab-btn menu-mode-card" data-mode="practice_sentences">
-                <span class="mmc-title">짧은 글 연습</span>
-                <span class="mmc-desc">한국 문학 구절 및 영미 고전 문장 타건</span>
+                <span class="mmc-title">짧은 글 (220+문장)</span>
+                <span class="mmc-desc">문학 명구절 및 한/영 혼용 테크·실무 문장 타건</span>
+              </button>
+              <button type="button" class="mode-tab-btn menu-mode-card" data-mode="practice_long">
+                <span class="mmc-title">긴 글 · 문단 호흡 (32편)</span>
+                <span class="mmc-desc">4줄 문단 연속 타건 및 1분/3분 WPM 지구력 측정</span>
               </button>
               <button type="button" class="mode-tab-btn menu-mode-card" data-mode="practice_snippets">
-                <span class="mmc-title">한 줄 실무 코드·CLI</span>
-                <span class="mmc-desc">Git · Docker · SQL · TS · Python · Rust 160문장 기호 순발력</span>
+                <span class="mmc-title">한 줄 실무 코드·CLI (160선)</span>
+                <span class="mmc-desc">플래시카드 1줄 해설 포함 원라이너 기호 순발력</span>
+              </button>
+              <button type="button" class="mode-tab-btn menu-mode-card" data-mode="practice_weakness">
+                <span class="mmc-title">맞춤 약점 집중 드릴</span>
+                <span class="mmc-desc">느리거나 오타 난 손가락·기호가 많은 문항 자동 출제</span>
               </button>
             </div>
 
@@ -754,7 +804,7 @@
                 <p class="menu-pane-desc">언어·트랙·난이도·실습 방식을 고른 뒤 아래 코스 카드를 클릭해 바로 시작하세요.</p>
               </div>
               <div class="menu-codelab-head-actions">
-                <span class="menu-progress-pill" id="menu-codelab-progress">완료 0 / 180</span>
+                <span class="menu-progress-pill" id="menu-codelab-progress">완료 0 / 240</span>
                 <button type="button" class="mode-tab-btn menu-codelab-activate-btn" data-mode="practice_code">코드 연습 활성화</button>
               </div>
             </div>
@@ -766,6 +816,8 @@
                   <button type="button" class="codelab-lang-btn active" data-codelang="javascript">JS</button>
                   <button type="button" class="codelab-lang-btn" data-codelang="python">Python</button>
                   <button type="button" class="codelab-lang-btn" data-codelang="c">C</button>
+                  <button type="button" class="codelab-lang-btn" data-codelang="sql">SQL</button>
+                  <button type="button" class="codelab-lang-btn" data-codelang="regex">Regex</button>
                   <button type="button" class="codelab-lang-btn" data-codelang="spec" title="JSON Schema 계약 및 아키텍처 다이어그램 설계">스펙·설계</button>
                 </div>
 
@@ -777,6 +829,8 @@
                     <option value="refactoring">리팩터링</option>
                     <option value="ai">AI·RAG 인프라</option>
                     <option value="system_design">시스템 설계·ADR</option>
+                    <option value="security">보안·방어 코딩</option>
+                    <option value="data_query">SQL·정규식 쿼리</option>
                     <option value="spec">스펙·다이어그램</option>
                   </select>
 
@@ -938,7 +992,7 @@
             <div class="hub-setting-row">
               <div class="hub-row-info">
                 <span class="hub-row-title">커리큘럼 완료 진도 관리</span>
-                <span class="hub-row-desc" id="hub-codelab-progress-text">현재 완료한 레슨: 0 / 180</span>
+                <span class="hub-row-desc" id="hub-codelab-progress-text">현재 완료한 레슨: 0 / 240</span>
               </div>
               <button type="button" class="hub-danger-btn" id="hub-reset-codelab-btn">진도 초기화</button>
             </div>
@@ -1050,17 +1104,20 @@
     </div>
   </div>
 
-  <script src="js/data.js?v=12.0"></script>
+  <script src="js/data.js?v=13.0"></script>
+  <script src="js/sentenceContentPack.js?v=1.0"></script>
   <script src="js/sound.js?v=12.0"></script>
-  <script src="js/handRenderer.js?v=14.0"></script>
+  <script src="js/handRenderer.js?v=15.0"></script>
   <script src="js/codeCurriculum.js?v=7.0"></script>
   <script src="js/codeCurriculumExtras.js?v=7.0"></script>
   <script src="js/curriculumBeginnerPack.js?v=1.0"></script>
   <script src="js/curriculumIntermediatePack.js?v=1.0"></script>
   <script src="js/curriculumAdvancedPack.js?v=1.0"></script>
   <script src="js/curriculumPracticalPack.js?v=1.0"></script>
+  <script src="js/curriculumSqlRegexPack.js?v=1.0"></script>
+  <script src="js/curriculumSecurityPack.js?v=1.0"></script>
   <script src="js/specEngine.js?v=6.1"></script>
-  <script src="js/codeRunner.js?v=6.1"></script>
-  <script src="js/app.js?v=12.0"></script>
+  <script src="js/codeRunner.js?v=7.0"></script>
+  <script src="js/app.js?v=13.0"></script>
 </body>
 </html>

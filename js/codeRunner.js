@@ -12,6 +12,7 @@ class CodeRunner {
     this.isPyodideLoading = false;
     this.pyodideLoadPromise = null;
     this.pyodideStatus = 'idle'; // 'idle' | 'loading' | 'ready' | 'error'
+    this._sqliteLoaded = false;
     this.pyodideStatusListeners = new Set();
     this.maxLoopIterations = 200000;
   }
@@ -1748,6 +1749,251 @@ json.dumps(__kr_payload)
       };
     }
     return window.SpecEngine.run(code, lesson);
+  }
+
+  /**
+   * 6. SQLite (Pyodide WebAssembly sqlite3) 인메모리 SQL 실행 & 채점기
+   */
+  async ensureSqlite(onStatus) {
+    const pyodide = await this.initPyodide(onStatus);
+    if (!this._sqliteLoaded) {
+      if (onStatus) onStatus('SQLite WebAssembly 엔진 로드 중...');
+      await pyodide.loadPackage('sqlite3');
+      this._sqliteLoaded = true;
+    }
+    return pyodide;
+  }
+
+  stripLeadingSqlComments(sql) {
+    let s = String(sql || '');
+    while (true) {
+      s = s.replace(/^\s+/, '');
+      if (s.startsWith('--')) {
+        const nl = s.indexOf('\n');
+        s = nl === -1 ? '' : s.slice(nl + 1);
+      } else if (s.startsWith('/*')) {
+        const end = s.indexOf('*/');
+        s = end === -1 ? '' : s.slice(end + 2);
+      } else {
+        break;
+      }
+    }
+    return s;
+  }
+
+  async runSql(sqlCode, lesson, onStatus) {
+    const trimmed = String(sqlCode || '').trim();
+    const cleanedLead = this.stripLeadingSqlComments(trimmed);
+    if (!cleanedLead) {
+      return {
+        success: false,
+        error: '[SQL 입력 오류]: 실행할 SELECT 또는 WITH 쿼리를 입력하세요.',
+        tests: [],
+        logs: [],
+        elapsedMs: 0,
+        allPassed: false
+      };
+    }
+    if (!/^(SELECT|WITH)\b/i.test(cleanedLead)) {
+      return {
+        success: false,
+        error: '[SQL 안전 가드]: SELECT 또는 WITH 조회 쿼리만 실행할 수 있습니다.',
+        tests: [],
+        logs: [],
+        elapsedMs: 0,
+        allPassed: false
+      };
+    }
+
+    try {
+      const pyodide = await this.ensureSqlite(onStatus);
+      const startMs = performance.now();
+      pyodide.globals.set('__kr_sql_code', trimmed);
+      pyodide.globals.set('__kr_setup_sql', (lesson && lesson.setupSql) || '');
+      pyodide.globals.set('__kr_sql_tests', JSON.stringify((lesson && lesson.tests) || []));
+
+      const outJson = pyodide.runPython(`
+import json, sqlite3
+
+__kr_payload = None
+try:
+    __kr_tests = json.loads(__kr_sql_tests)
+    __kr_results = []
+    __kr_logs = []
+    for idx, t in enumerate(__kr_tests):
+        con = sqlite3.connect(':memory:')
+        try:
+            if __kr_setup_sql.strip():
+                con.executescript(__kr_setup_sql)
+            seed_sql = t.get('seedSql') or ''
+            if seed_sql.strip():
+                con.executescript(seed_sql)
+            cur = con.execute(__kr_sql_code)
+            cols = [d[0] for d in (cur.description or [])]
+            rows = [list(r) for r in cur.fetchall()]
+            if idx == 0:
+                if cols:
+                    __kr_logs.append("컬럼: " + " | ".join(str(c) for c in cols))
+                for r in rows[:6]:
+                    __kr_logs.append("  " + " | ".join("NULL" if v is None else str(v) for v in r))
+                if len(rows) > 6:
+                    __kr_logs.append(f"  ... 외 {len(rows) - 6}행")
+            __kr_results.append({
+                "name": t.get("name", f"테스트 {idx + 1}"),
+                "input": t.get("input", []),
+                "expected": t.get("expected", []),
+                "actual": rows,
+                "columns": cols
+            })
+        finally:
+            con.close()
+    __kr_payload = {"success": True, "tests": __kr_results, "logs": __kr_logs}
+except Exception as ex:
+    __kr_payload = {"success": False, "error": f"SQLite {type(ex).__name__}: {ex}", "tests": [], "logs": []}
+
+json.dumps(__kr_payload)
+`);
+      const parsed = JSON.parse(outJson);
+      const elapsedMs = (performance.now() - startMs).toFixed(2);
+      if (!parsed.success) {
+        return {
+          success: false,
+          error: parsed.error,
+          tests: [],
+          logs: parsed.logs || [],
+          elapsedMs,
+          allPassed: false
+        };
+      }
+      const testResults = parsed.tests.map(r => ({
+        name: r.name,
+        input: r.input,
+        expected: r.expected,
+        actual: r.actual,
+        passed: this.deepEqual(r.actual, r.expected)
+      }));
+      return {
+        success: true,
+        tests: testResults,
+        logs: parsed.logs || [],
+        elapsedMs,
+        allPassed: testResults.every(r => r.passed)
+      };
+    } catch (err) {
+      return {
+        success: false,
+        error: err.message || String(err),
+        tests: [],
+        logs: [],
+        elapsedMs: 0,
+        allPassed: false
+      };
+    }
+  }
+
+  /**
+   * 7. 정규식(Regex) 패턴 매칭/추출/치환 채점기 (ReDoS 가드 포함)
+   */
+  static parseRegexLiteral(raw) {
+    const s = String(raw || '').trim();
+    if (!s.startsWith('/') || s.length < 2) {
+      return { ok: false, error: '[정규식 형식 오류]: /패턴/플래그 형식으로 입력하세요 (예: /^\\d+$/g)' };
+    }
+    let lastSlash = -1;
+    let inCharClass = false;
+    for (let i = 1; i < s.length; i++) {
+      const ch = s[i];
+      if (ch === '\\') {
+        i++;
+        continue;
+      }
+      if (ch === '[') { inCharClass = true; continue; }
+      if (ch === ']') { inCharClass = false; continue; }
+      if (ch === '/' && !inCharClass) {
+        lastSlash = i;
+      }
+    }
+    if (lastSlash <= 0) {
+      return { ok: false, error: '[정규식 형식 오류]: 닫는 슬래시(/)가 필요합니다.' };
+    }
+    const pattern = s.slice(1, lastSlash);
+    const flags = s.slice(lastSlash + 1);
+    if (!/^[gimsuydv]*$/.test(flags)) {
+      return { ok: false, error: `[정규식 플래그 오류]: 허용되지 않은 플래그 '${flags}' 입니다.` };
+    }
+    if (new Set(flags.split('')).size !== flags.length) {
+      return { ok: false, error: `[정규식 플래그 오류]: 중복 플래그 '${flags}' 입니다.` };
+    }
+    if (window.SpecEngine && window.SpecEngine.isUnsafeRegexPattern(pattern)) {
+      return { ok: false, error: '[보안 가드]: 과도한 백트래킹(ReDoS) 위험이 있는 중첩 수량자 패턴입니다.' };
+    }
+    try {
+      new RegExp(pattern, flags);
+    } catch (e) {
+      return { ok: false, error: `[정규식 문법 오류]: ${e.message}` };
+    }
+    return { ok: true, pattern, flags };
+  }
+
+  runRegex(codeText, lesson) {
+    const startMs = performance.now();
+    const parsed = CodeRunner.parseRegexLiteral(codeText);
+    if (!parsed.ok) {
+      return {
+        success: false,
+        error: parsed.error,
+        tests: [],
+        logs: [],
+        elapsedMs: (performance.now() - startMs).toFixed(2),
+        allPassed: false
+      };
+    }
+    const { pattern, flags } = parsed;
+    const mode = (lesson && lesson.regexMode) || 'test';
+    const logs = [];
+    const tests = (lesson && lesson.tests) || [];
+
+    const results = tests.map((t, idx) => {
+      const inputStr = String(Array.isArray(t.input) ? t.input[0] : t.input);
+      if (inputStr.length > 4096) {
+        return { name: t.name || `테스트 ${idx + 1}`, input: t.input, expected: t.expected, actual: 'INPUT_TOO_LONG', passed: false };
+      }
+      let actual;
+      try {
+        if (mode === 'test') {
+          actual = new RegExp(pattern, flags.replace(/g/g, '')).test(inputStr);
+        } else if (mode === 'matchAll') {
+          const gFlags = flags.includes('g') ? flags : flags + 'g';
+          actual = Array.from(inputStr.matchAll(new RegExp(pattern, gFlags)), m => m[0]);
+        } else if (mode === 'groups') {
+          const m = new RegExp(pattern, flags.replace(/g/g, '')).exec(inputStr);
+          actual = m ? Array.from(m).slice(1).map(v => (v === undefined ? null : v)) : null;
+        } else if (mode === 'replace') {
+          actual = inputStr.replace(new RegExp(pattern, flags), (lesson && lesson.replaceWith) ?? '');
+        } else {
+          actual = new RegExp(pattern, flags.replace(/g/g, '')).test(inputStr);
+        }
+      } catch (e) {
+        actual = `ERROR: ${e.message}`;
+      }
+      const passed = this.deepEqual(actual, t.expected);
+      logs.push(`[${passed ? 'PASS' : 'FAIL'}] ${t.name || `케이스 ${idx + 1}`}: actual=${JSON.stringify(actual)}`);
+      return {
+        name: t.name || `테스트 ${idx + 1}`,
+        input: t.input,
+        expected: t.expected,
+        actual,
+        passed
+      };
+    });
+
+    return {
+      success: true,
+      tests: results,
+      logs,
+      elapsedMs: (performance.now() - startMs).toFixed(2),
+      allPassed: results.every(r => r.passed)
+    };
   }
 
   extractDeclaredFnNames(jsCode) {
